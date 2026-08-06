@@ -44,7 +44,8 @@ function ensureTaskCollaboratorsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize task collaborators storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task collaborators storage.', 500);
     }
 }
 
@@ -73,7 +74,8 @@ function ensureTaskCompletionReportsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize completion reports storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize completion reports storage.', 500);
     }
 }
 
@@ -99,7 +101,8 @@ function ensureProjectCompletionReportsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize project completion reports storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize project completion reports storage.', 500);
     }
 }
 
@@ -116,7 +119,8 @@ function getTaskForCompletionReport($conn, $task_id) {
 
     $stmt = $conn->prepare($sql);
     if (!$stmt) {
-        sendError('Failed to prepare task lookup query: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to prepare task lookup query.', 500);
     }
 
     $stmt->bind_param('i', $task_id);
@@ -155,7 +159,8 @@ function getProjectForCompletionReport($conn, $project_id) {
 
     $stmt = $conn->prepare($sql);
     if (!$stmt) {
-        sendError('Failed to prepare project lookup query: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to prepare project lookup query.', 500);
     }
 
     $stmt->bind_param('i', $project_id);
@@ -278,7 +283,8 @@ function getProjectCertificateServices($conn, $project) {
 
     $stmt = $conn->prepare($sql);
     if (!$stmt) {
-        sendError('Failed to load project services for certification: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to load project services for certification.', 500);
     }
 
     $stmt->bind_param('i', $client_id);
@@ -1320,7 +1326,8 @@ function handleTaskReportPost($conn, $role, $data, $task_id) {
                       LIMIT 1";
         $accessStmt = $conn->prepare($accessSql);
         if (!$accessStmt) {
-            sendError('Failed to validate staff task access: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to validate staff task access.', 500);
         }
         $accessStmt->bind_param('iii', $task_id, $current_user_id, $current_user_id);
         $accessStmt->execute();
@@ -1346,7 +1353,8 @@ function handleTaskReportPost($conn, $role, $data, $task_id) {
 
     $existing_stmt = $conn->prepare("SELECT report_id, sent_at FROM task_completion_reports WHERE task_id = ? LIMIT 1");
     if (!$existing_stmt) {
-        sendError('Failed to check existing completion report: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to check existing completion report.', 500);
     }
     $existing_stmt->bind_param('i', $task_id);
     $existing_stmt->execute();
@@ -1373,7 +1381,8 @@ function handleTaskReportPost($conn, $role, $data, $task_id) {
     $client_id = isset($task['client_id']) && $task['client_id'] !== null ? intval($task['client_id']) : null;
 
     if (!$conn->begin_transaction()) {
-        sendError('Failed to start completion report transaction: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to start completion report transaction.', 500);
     }
 
     if ($is_resend) {
@@ -1384,14 +1393,16 @@ function handleTaskReportPost($conn, $role, $data, $task_id) {
         $update_stmt = $conn->prepare($update_sql);
         if (!$update_stmt) {
             $conn->rollback();
-            sendError('Failed to update completion report record: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to update completion report record.', 500);
         }
 
         $update_stmt->bind_param('iisii', $project_id, $client_id, $report_body, $current_user_id, $existing_report_id);
         if (!$update_stmt->execute()) {
             $update_stmt->close();
             $conn->rollback();
-            sendError('Failed to update completion report record: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to update completion report record.', 500);
         }
         $update_stmt->close();
         $report_id = $existing_report_id;
@@ -1401,7 +1412,8 @@ function handleTaskReportPost($conn, $role, $data, $task_id) {
         $insert_stmt = $conn->prepare($insert_sql);
         if (!$insert_stmt) {
             $conn->rollback();
-            sendError('Failed to save completion report record: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to save completion report record.', 500);
         }
         $insert_stmt->bind_param('iiisi', $task_id, $project_id, $client_id, $report_body, $current_user_id);
 
@@ -1412,7 +1424,8 @@ function handleTaskReportPost($conn, $role, $data, $task_id) {
             if ($is_duplicate) {
                 sendError('A completion report already exists for this task.', 409);
             }
-            sendError('Failed to save completion report record: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to save completion report record.', 500);
         }
 
         $report_id = intval($conn->insert_id);
@@ -1500,7 +1513,8 @@ function handleProjectReportPost($conn, $role, $data, $project_id) {
          LIMIT 1"
     );
     if (!$existing_stmt) {
-        sendError('Failed to check existing project report: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to check existing project report.', 500);
     }
     $existing_stmt->bind_param('is', $project_id, $report_kind);
     $existing_stmt->execute();
@@ -1542,7 +1556,8 @@ function handleProjectReportPost($conn, $role, $data, $project_id) {
     $client_id = isset($project['client_id']) && $project['client_id'] !== null ? intval($project['client_id']) : null;
 
     if (!$conn->begin_transaction()) {
-        sendError('Failed to start project report transaction: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to start project report transaction.', 500);
     }
 
     if ($is_resend) {
@@ -1553,13 +1568,15 @@ function handleProjectReportPost($conn, $role, $data, $project_id) {
         $update_stmt = $conn->prepare($update_sql);
         if (!$update_stmt) {
             $conn->rollback();
-            sendError('Failed to update project report record: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to update project report record.', 500);
         }
         $update_stmt->bind_param('isii', $client_id, $report_body, $current_user_id, $existing_report_id);
         if (!$update_stmt->execute()) {
             $update_stmt->close();
             $conn->rollback();
-            sendError('Failed to update project report record: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to update project report record.', 500);
         }
         $update_stmt->close();
         $report_id = $existing_report_id;
@@ -1569,7 +1586,8 @@ function handleProjectReportPost($conn, $role, $data, $project_id) {
         $insert_stmt = $conn->prepare($insert_sql);
         if (!$insert_stmt) {
             $conn->rollback();
-            sendError('Failed to save project report record: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to save project report record.', 500);
         }
         $insert_stmt->bind_param('iissi', $project_id, $client_id, $report_kind, $report_body, $current_user_id);
         if (!$insert_stmt->execute()) {
@@ -1579,7 +1597,8 @@ function handleProjectReportPost($conn, $role, $data, $project_id) {
             if ($is_duplicate) {
                 sendError('A project report already exists for this document type.', 409);
             }
-            sendError('Failed to save project report record: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to save project report record.', 500);
         }
         $report_id = intval($conn->insert_id);
         $insert_stmt->close();

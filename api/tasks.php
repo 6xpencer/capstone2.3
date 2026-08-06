@@ -65,7 +65,8 @@ function ensureTaskCollaboratorsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize task collaborators storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task collaborators storage.', 500);
     }
 }
 
@@ -84,7 +85,8 @@ function ensureTaskAssignmentEventsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize task assignment events storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task assignment events storage.', 500);
     }
 }
 
@@ -96,7 +98,8 @@ function ensureTaskCompletionProofColumns($conn) {
     foreach ($requiredColumns as $column => $sql) {
         if (!columnExists($conn, 'tasks', $column)) {
             if (!$conn->query($sql)) {
-                sendError('Failed to update task completion proof settings: ' . $conn->error, 500);
+                error_log($conn->error);
+                sendError('Failed to update task completion proof settings.', 500);
             }
         }
     }
@@ -112,7 +115,8 @@ function ensureTaskDueDateDateTimeColumn($conn) {
          LIMIT 1"
     );
     if (!$stmt) {
-        sendError('Failed to inspect task due date storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to inspect task due date storage.', 500);
     }
 
     $stmt->execute();
@@ -129,7 +133,8 @@ function ensureTaskDueDateDateTimeColumn($conn) {
     }
 
     if (!$conn->query("ALTER TABLE tasks MODIFY COLUMN due_date DATETIME NULL")) {
-        sendError('Failed to upgrade task due date storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to upgrade task due date storage.', 500);
     }
 }
 
@@ -139,7 +144,8 @@ function ensureTaskDeadlineReminderColumn($conn) {
     }
 
     if (!$conn->query("ALTER TABLE tasks ADD COLUMN deadline_reminder_at DATETIME NULL AFTER due_date")) {
-        sendError('Failed to initialize task deadline reminder storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task deadline reminder storage.', 500);
     }
 }
 
@@ -157,7 +163,8 @@ function ensureTaskWorkflowColumns($conn) {
 
     foreach ($workflowColumns as $column => $sql) {
         if (!columnExists($conn, 'tasks', $column) && !$conn->query($sql)) {
-            sendError('Failed to initialize task workflow column ' . $column . ': ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to initialize task workflow column ' . $column . '.', 500);
         }
     }
 }
@@ -167,7 +174,8 @@ function ensureTaskServiceIdColumn($conn) {
         return;
     }
     if (!$conn->query("ALTER TABLE tasks ADD COLUMN service_id INT NULL AFTER project_id")) {
-        sendError('Failed to add service_id column to tasks: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to add service_id column to tasks.', 500);
     }
     // Add foreign key silently (may fail if services table isn't present yet — ignore)
     $conn->query("ALTER TABLE tasks ADD CONSTRAINT fk_task_service FOREIGN KEY (service_id) REFERENCES services(service_id) ON DELETE SET NULL");
@@ -192,7 +200,8 @@ function logTaskAssignmentEvent($conn, $taskId, $previousAssignedTo, $newAssigne
          VALUES (?, ?, ?, ?, ?)"
     );
     if (!$stmt) {
-        sendError('Failed to prepare task assignment event logging: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to prepare task assignment event logging.', 500);
     }
 
     $prevValue = $resolvedPrev > 0 ? $resolvedPrev : null;
@@ -200,7 +209,8 @@ function logTaskAssignmentEvent($conn, $taskId, $previousAssignedTo, $newAssigne
     $stmt->bind_param('iiiis', $resolvedTaskId, $prevValue, $resolvedNew, $byValue, $eventKind);
     if (!$stmt->execute()) {
         $stmt->close();
-        sendError('Failed to log task assignment event: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to log task assignment event.', 500);
     }
 
     $stmt->close();
@@ -405,7 +415,8 @@ function getTaskAssignableUserSnapshot($conn, $userId) {
          LIMIT 1"
     );
     if (!$stmt) {
-        sendError('Failed to validate task assignee: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to validate task assignee.', 500);
     }
 
     $stmt->bind_param('i', $resolvedUserId);
@@ -469,7 +480,8 @@ function getTaskProjectManagerId($conn, $taskId) {
          LIMIT 1"
     );
     if (!$stmt) {
-        sendError('Failed to validate task project assignment: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to validate task project assignment.', 500);
     }
 
     $stmt->bind_param('i', $resolvedTaskId);
@@ -492,7 +504,8 @@ function getProjectManagerIdForTaskCreation($conn, $projectId) {
 
     $stmt = $conn->prepare("SELECT manager_id FROM projects WHERE id = ? LIMIT 1");
     if (!$stmt) {
-        sendError('Failed to validate project assignment: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to validate project assignment.', 500);
     }
 
     $stmt->bind_param('i', $resolvedProjectId);
@@ -547,7 +560,8 @@ function taskHasActiveProofAttachment($conn, $taskId) {
          LIMIT 1"
     );
     if (!$stmt) {
-        sendError('Failed to validate task proof attachment: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to validate task proof attachment.', 500);
     }
 
     $stmt->bind_param('i', $resolvedTaskId);
@@ -1070,7 +1084,8 @@ function validateCollaboratorUsers($conn, $collaborators, $actorRole = '', $acto
     $sql = "SELECT id, role, branch_id FROM users WHERE id IN ($placeholders)";
     $stmt = $conn->prepare($sql);
     if (!$stmt) {
-        sendError('Failed to validate collaborators: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to validate collaborators.', 500);
     }
 
     $types = str_repeat('i', count($ids));
@@ -1118,7 +1133,8 @@ function syncTaskCollaborators($conn, $task_id, $collaborators, $actor_user_id =
 
     $existingStmt = $conn->prepare("SELECT user_id FROM task_collaborators WHERE task_id = ?");
     if (!$existingStmt) {
-        sendError('Failed to load current collaborators: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to load current collaborators.', 500);
     }
     $existingStmt->bind_param('i', $task_id);
     $existingStmt->execute();
@@ -1146,14 +1162,16 @@ function syncTaskCollaborators($conn, $task_id, $collaborators, $actor_user_id =
         $deleteSql = "DELETE FROM task_collaborators WHERE task_id = ? AND user_id IN ($placeholders)";
         $deleteStmt = $conn->prepare($deleteSql);
         if (!$deleteStmt) {
-            sendError('Failed to remove collaborators: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to remove collaborators.', 500);
         }
         $params = array_merge([$task_id], $removed);
         $types = 'i' . str_repeat('i', count($removed));
         $deleteStmt->bind_param($types, ...$params);
         if (!$deleteStmt->execute()) {
             $deleteStmt->close();
-            sendError('Failed to remove collaborators: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to remove collaborators.', 500);
         }
         $deleteStmt->close();
     }
@@ -1163,7 +1181,8 @@ function syncTaskCollaborators($conn, $task_id, $collaborators, $actor_user_id =
          VALUES (?, ?, ?, ?, ?, ?)"
     );
     if (!$insertStmt) {
-        sendError('Failed to prepare collaborator insert: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to prepare collaborator insert.', 500);
     }
 
     $updateStmt = $conn->prepare(
@@ -1173,7 +1192,8 @@ function syncTaskCollaborators($conn, $task_id, $collaborators, $actor_user_id =
     );
     if (!$updateStmt) {
         $insertStmt->close();
-        sendError('Failed to prepare collaborator update: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to prepare collaborator update.', 500);
     }
 
     foreach ($incoming as $uid => $collab) {
@@ -1187,14 +1207,16 @@ function syncTaskCollaborators($conn, $task_id, $collaborators, $actor_user_id =
             if (!$insertStmt->execute()) {
                 $insertStmt->close();
                 $updateStmt->close();
-                sendError('Failed to add collaborator: ' . $conn->error, 500);
+                error_log($conn->error);
+                sendError('Failed to add collaborator.', 500);
             }
         } else {
             $updateStmt->bind_param('sssii', $shift_mode, $shift_start, $shift_end, $task_id, $uid);
             if (!$updateStmt->execute()) {
                 $insertStmt->close();
                 $updateStmt->close();
-                sendError('Failed to update collaborator shift: ' . $conn->error, 500);
+                error_log($conn->error);
+                sendError('Failed to update collaborator shift.', 500);
             }
         }
     }
@@ -1371,11 +1393,11 @@ function handleGet($conn) {
                               AND tc_scope.user_id = ?
                         ))";
             $stmt = $conn->prepare($sql);
-            if (!$stmt) sendError('Query preparation failed: ' . $conn->error, 500);
+            if (!$stmt) { error_log($conn->error); sendError('Query preparation failed.', 500); }
             $stmt->bind_param('iii', $task_id, $current_user_id, $current_user_id);
         } else {
             $stmt = $conn->prepare($sql);
-            if (!$stmt) sendError('Query preparation failed: ' . $conn->error, 500);
+            if (!$stmt) { error_log($conn->error); sendError('Query preparation failed.', 500); }
             $stmt->bind_param('i', $task_id);
         }
         
@@ -1474,13 +1496,13 @@ function handleGet($conn) {
         
         if (!empty($params)) {
             $stmt = $conn->prepare($sql);
-            if (!$stmt) sendError('Query preparation failed: ' . $conn->error, 500);
+            if (!$stmt) { error_log($conn->error); sendError('Query preparation failed.', 500); }
             $stmt->bind_param($types, ...$params);
             $stmt->execute();
             $result = $stmt->get_result();
         } else {
             $result = $conn->query($sql);
-            if (!$result) sendError('Query execution failed: ' . $conn->error, 500);
+            if (!$result) { error_log($conn->error); sendError('Query execution failed.', 500); }
         }
         
         $tasks = [];
@@ -1540,7 +1562,8 @@ function handlePost($conn) {
     }
 
     if (!$conn->begin_transaction()) {
-        sendError('Failed to start task creation transaction: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to start task creation transaction.', 500);
     }
 
     if ($has_service_id) {
@@ -1548,20 +1571,21 @@ function handlePost($conn) {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'not_started', ?, ?, ?)";
         
         $stmt = $conn->prepare($sql);
-        if (!$stmt) sendError('Query preparation failed: ' . $conn->error, 500);
+        if (!$stmt) { error_log($conn->error); sendError('Query preparation failed.', 500); }
         $stmt->bind_param('ssiiiisssss', $title, $desc, $project_id, $service_id, $assigned_to, $requireCompletionProof, $created_by, $initialStatus, $priority, $due_date, $deadline_reminder_at);
     } else {
         $sql = "INSERT INTO tasks (title, description, project_id, assigned_to, require_completion_proof, created_by, status, workflow_status, priority, due_date, deadline_reminder_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, 'not_started', ?, ?, ?)";
         
         $stmt = $conn->prepare($sql);
-        if (!$stmt) sendError('Query preparation failed: ' . $conn->error, 500);
+        if (!$stmt) { error_log($conn->error); sendError('Query preparation failed.', 500); }
         $stmt->bind_param('ssiiisssss', $title, $desc, $project_id, $assigned_to, $requireCompletionProof, $created_by, $initialStatus, $priority, $due_date, $deadline_reminder_at);
     }
     
     if (!$stmt->execute()) {
         $conn->rollback();
-        sendError('Create failed: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Create failed.', 500);
     }
 
     $task_id = intval($conn->insert_id);
@@ -1576,7 +1600,8 @@ function handlePost($conn) {
 
     if (!$conn->commit()) {
         $conn->rollback();
-        sendError('Failed to finalize task creation: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to finalize task creation.', 500);
     }
 
     $assignmentEmailResult = sendTaskAssignmentNotificationEmail(
@@ -1687,7 +1712,7 @@ function handlePut($conn) {
     requireManagerOwnsProjectForTaskMutation($conn, null, $id);
 
     $existsStmt = $conn->prepare("SELECT id, status, workflow_status, assigned_to, due_date, deadline_reminder_at, COALESCE(require_completion_proof, 0) AS require_completion_proof FROM tasks WHERE id = ? LIMIT 1");
-    if (!$existsStmt) sendError('Failed to validate task: ' . $conn->error, 500);
+    if (!$existsStmt) { error_log($conn->error); sendError('Failed to validate task.', 500); }
     $existsStmt->bind_param('i', $id);
     $existsStmt->execute();
     $taskRow = $existsStmt->get_result()->fetch_assoc();
@@ -1835,7 +1860,8 @@ function handlePut($conn) {
     if (empty($updates) && $collaborators === null) sendError('No update data', 400);
 
     if (!$conn->begin_transaction()) {
-        sendError('Failed to start task update transaction: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to start task update transaction.', 500);
     }
 
     if (!empty($updates)) {
@@ -1846,14 +1872,16 @@ function handlePut($conn) {
         $stmt = $conn->prepare($sql);
         if (!$stmt) {
             $conn->rollback();
-            sendError('Query preparation failed: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Query preparation failed.', 500);
         }
         $stmt->bind_param($types, ...$params);
 
         if (!$stmt->execute()) {
             $stmt->close();
             $conn->rollback();
-            sendError('Update failed: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Update failed.', 500);
         }
         $stmt->close();
     }
@@ -1870,7 +1898,8 @@ function handlePut($conn) {
 
     if (!$conn->commit()) {
         $conn->rollback();
-        sendError('Failed to finalize task update: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to finalize task update.', 500);
     }
 
     $assignmentChangedToAssignee = $assignmentChanged && $newAssignedTo > 0;
@@ -1917,13 +1946,14 @@ function handleDelete($conn) {
     
     $sql = "DELETE FROM tasks WHERE id = ?";
     $stmt = $conn->prepare($sql);
-    if (!$stmt) sendError('Query preparation failed: ' . $conn->error, 500);
+    if (!$stmt) { error_log($conn->error); sendError('Query preparation failed.', 500); }
     $stmt->bind_param('i', $id);
     
     if ($stmt->execute()) {
         sendResponse(true, null, 'Task deleted');
     } else {
-        sendError('Delete failed: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Delete failed.', 500);
     }
 }
 

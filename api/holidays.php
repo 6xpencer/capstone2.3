@@ -55,7 +55,8 @@ function ensureHolidayStorage($conn) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($createSql)) {
-        sendError('Failed to initialize holiday storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize holiday storage.', 500);
     }
 
     seedHolidayYearIfMissing($conn, intval(date('Y')));
@@ -262,7 +263,8 @@ function handlePost($conn) {
     }
 
     if ($conn->errno === 1062) sendError('Holiday already exists for this date', 409);
-    sendError('Failed to create holiday: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to create holiday.', 500);
 }
 
 function handlePut($conn) {
@@ -350,7 +352,8 @@ function handlePut($conn) {
     }
 
     if ($conn->errno === 1062) sendError('Holiday already exists for this date', 409);
-    sendError('Failed to update holiday: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to update holiday.', 500);
 }
 
 function handleDelete($conn) {
@@ -378,7 +381,8 @@ function handleDelete($conn) {
         sendResponse(true, null, 'Holiday deleted successfully');
     }
 
-    sendError('Failed to delete holiday: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to delete holiday.', 500);
 }
 
 ?>

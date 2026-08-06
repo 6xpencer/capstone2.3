@@ -89,7 +89,8 @@ function ensureTaskCollaboratorsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize task collaborators storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task collaborators storage.', 500);
     }
 }
 
@@ -108,7 +109,8 @@ function ensureTaskAssignmentEventsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize task assignment events storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task assignment events storage.', 500);
     }
 }
 
@@ -142,7 +144,8 @@ function ensureTaskDeadlineReminderColumn($conn) {
     }
 
     if (!$conn->query("ALTER TABLE tasks ADD COLUMN deadline_reminder_at DATETIME NULL AFTER due_date")) {
-        sendError('Failed to initialize task deadline reminder storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task deadline reminder storage.', 500);
     }
 }
 
@@ -164,7 +167,8 @@ function ensureLeaveRequestCommentsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize leave request comments storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize leave request comments storage.', 500);
     }
 }
 

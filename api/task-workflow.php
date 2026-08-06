@@ -86,7 +86,8 @@ function twIndexExists($conn, $table, $indexName) {
 function twAddColumnIfMissing($conn, $column, $definition) {
     if (twColumnExists($conn, 'tasks', $column)) return;
     if (!$conn->query("ALTER TABLE tasks ADD COLUMN $column $definition")) {
-        sendError('Failed to initialize task workflow column ' . $column . ': ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task workflow column ' . $column . '.', 500);
     }
 }
 
@@ -144,7 +145,8 @@ function ensureTaskWorkflowStorage($conn) {
         INDEX idx_submitted_at (submitted_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
     if (!$conn->query($submissionSql)) {
-        sendError('Failed to initialize task submissions: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task submissions.', 500);
     }
 
     $historySql = "CREATE TABLE IF NOT EXISTS task_approval_history (
@@ -165,7 +167,8 @@ function ensureTaskWorkflowStorage($conn) {
         INDEX idx_created_at (created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
     if (!$conn->query($historySql)) {
-        sendError('Failed to initialize task approval history: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task approval history.', 500);
     }
 
     $rejectionSql = "CREATE TABLE IF NOT EXISTS task_rejection_reasons (
@@ -183,7 +186,8 @@ function ensureTaskWorkflowStorage($conn) {
         INDEX idx_rejected_at (rejected_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
     if (!$conn->query($rejectionSql)) {
-        sendError('Failed to initialize task rejection reasons: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task rejection reasons.', 500);
     }
 
     // Keep legacy `tasks.status` and workflow state aligned for old data.
@@ -368,7 +372,8 @@ function handleGetMyTasks($conn) {
     
     $stmt = $conn->prepare($sql);
     if (!$stmt) {
-        sendError('Database error: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Database error.', 500);
     }
     
     if (!empty($params)) {
@@ -623,19 +628,22 @@ function handleStartTask($conn) {
     }
     
     if (!$conn->begin_transaction()) {
-        sendError('Failed to start task transaction: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to start task transaction.', 500);
     }
 
     $stmt = $conn->prepare("UPDATE tasks SET workflow_status = 'in_progress', status = 'in_progress', started_at = COALESCE(started_at, NOW()) WHERE id = ? AND workflow_status = 'not_started'");
     if (!$stmt) {
         $conn->rollback();
-        sendError('Failed to prepare task start: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to prepare task start.', 500);
     }
     $stmt->bind_param('i', $taskId);
     if (!$stmt->execute()) {
         $stmt->close();
         $conn->rollback();
-        sendError('Failed to start task: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to start task.', 500);
     }
     $affected = $stmt->affected_rows;
     $stmt->close();
@@ -654,7 +662,8 @@ function handleStartTask($conn) {
 
     if (!$conn->commit()) {
         $conn->rollback();
-        sendError('Failed to finalize task start: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to finalize task start.', 500);
     }
 
     sendSuccess(['message' => 'Task started successfully']);
@@ -747,7 +756,8 @@ function handleSubmitDocument($conn) {
 
     if (!$conn->begin_transaction()) {
         unlink($filePath);
-        sendError('Failed to start document submission transaction: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to start document submission transaction.', 500);
     }
 
     $submissionType = getLatestTaskSubmission($conn, $taskId) ? 'resubmission' : 'initial';
@@ -757,7 +767,8 @@ function handleSubmitDocument($conn) {
     if (!$stmt) {
         $conn->rollback();
         unlink($filePath);
-        sendError('Failed to prepare document submission: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to prepare document submission.', 500);
     }
     $stmt->bind_param('iississs', $taskId, $userId, $relativeFilePath, $fileName, $fileSize, $mimeType, $notes, $submissionType);
     if (!$stmt->execute()) {
@@ -782,7 +793,8 @@ function handleSubmitDocument($conn) {
     if (!$stmt) {
         $conn->rollback();
         unlink($filePath);
-        sendError('Failed to prepare task workflow update: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to prepare task workflow update.', 500);
     }
     $stmt->bind_param('i', $taskId);
     if (!$stmt->execute()) {
@@ -815,7 +827,8 @@ function handleSubmitDocument($conn) {
     if (!$conn->commit()) {
         $conn->rollback();
         unlink($filePath);
-        sendError('Failed to finalize document submission: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to finalize document submission.', 500);
     }
 
     sendSuccess([
@@ -879,7 +892,8 @@ function handleManagerReview($conn) {
     $submissionId = intval($submission['submission_id']);
 
     if (!$conn->begin_transaction()) {
-        sendError('Failed to start manager review transaction: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to start manager review transaction.', 500);
     }
 
     if ($approvedBool) {
@@ -893,7 +907,8 @@ function handleManagerReview($conn) {
     }
     if (!$stmt) {
         $conn->rollback();
-        sendError('Failed to prepare manager review: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to prepare manager review.', 500);
     }
     $stmt->bind_param('ii', $userId, $taskId);
     if (!$stmt->execute()) {
@@ -913,7 +928,8 @@ function handleManagerReview($conn) {
     $stmt = $conn->prepare("UPDATE task_submissions SET status = ?, reviewed_by = ?, reviewed_at = NOW(), review_notes = ? WHERE submission_id = ?");
     if (!$stmt) {
         $conn->rollback();
-        sendError('Failed to prepare submission review: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to prepare submission review.', 500);
     }
     $stmt->bind_param('sisi', $submissionStatus, $userId, $reviewNotes, $submissionId);
     if (!$stmt->execute()) {
@@ -942,7 +958,8 @@ function handleManagerReview($conn) {
 
     if (!$conn->commit()) {
         $conn->rollback();
-        sendError('Failed to finalize manager review: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to finalize manager review.', 500);
     }
 
     sendSuccess([
@@ -999,7 +1016,8 @@ function handleAdminReview($conn) {
     $submissionId = intval($submission['submission_id']);
 
     if (!$conn->begin_transaction()) {
-        sendError('Failed to start admin review transaction: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to start admin review transaction.', 500);
     }
 
     if ($approvedBool) {
@@ -1013,7 +1031,8 @@ function handleAdminReview($conn) {
     }
     if (!$stmt) {
         $conn->rollback();
-        sendError('Failed to prepare admin review: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to prepare admin review.', 500);
     }
     $stmt->bind_param('ii', $userId, $taskId);
     if (!$stmt->execute()) {
@@ -1033,7 +1052,8 @@ function handleAdminReview($conn) {
         $stmt = $conn->prepare("UPDATE task_submissions SET status = 'rejected', reviewed_by = ?, reviewed_at = NOW(), review_notes = ? WHERE submission_id = ?");
         if (!$stmt) {
             $conn->rollback();
-            sendError('Failed to prepare admin submission rejection: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to prepare admin submission rejection.', 500);
         }
         $stmt->bind_param('isi', $userId, $reviewNotes, $submissionId);
         if (!$stmt->execute()) {
@@ -1061,7 +1081,8 @@ function handleAdminReview($conn) {
 
     if (!$conn->commit()) {
         $conn->rollback();
-        sendError('Failed to finalize admin review: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to finalize admin review.', 500);
     }
 
     sendSuccess([
@@ -1153,7 +1174,8 @@ function handleViewSubmission($conn) {
             WHERE s.submission_id = ?";
     $stmt = $conn->prepare($sql);
     if (!$stmt) {
-        sendError('Failed to prepare submission preview: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to prepare submission preview.', 500);
     }
     $stmt->bind_param('i', $submissionId);
     $stmt->execute();
@@ -1221,7 +1243,7 @@ function handleBoardMove($conn) {
 
     // Fetch current task state
     $stmt = $conn->prepare("SELECT id, workflow_status, status, assigned_to FROM tasks WHERE id = ? LIMIT 1");
-    if (!$stmt) sendError('Failed to validate task: ' . $conn->error, 500);
+    if (!$stmt) { error_log($conn->error); sendError('Failed to validate task.', 500); }
     $stmt->bind_param('i', $taskId);
     $stmt->execute();
     $task = $stmt->get_result()->fetch_assoc();
@@ -1259,7 +1281,7 @@ function handleBoardMove($conn) {
     $stmt = $conn->prepare(
         "UPDATE tasks SET workflow_status = ?, status = ?$extraSql WHERE id = ?"
     );
-    if (!$stmt) sendError('Failed to prepare board move: ' . $conn->error, 500);
+    if (!$stmt) { error_log($conn->error); sendError('Failed to prepare board move.', 500); }
 
     $types  = 'ss' . $extraTypes . 'i';
     $params = [$newWorkflow, $newStatus];
@@ -1269,7 +1291,8 @@ function handleBoardMove($conn) {
     $stmt->bind_param($types, ...$params);
     if (!$stmt->execute()) {
         $stmt->close();
-        sendError('Failed to move task on board: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to move task on board.', 500);
     }
     $stmt->close();
 

@@ -1196,7 +1196,8 @@ function handlePost($conn) {
         sendResponse(true, $responseData, $onboardingMessage, 201);
     } else {
         if ($photo) removeManagedUserPhoto($photo);
-        sendError('Failed to create user: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to create user.', 500);
     }
 }
 
@@ -1561,7 +1562,8 @@ function handlePut($conn) {
     }
 
     if ($newUploadedPhoto) removeManagedUserPhoto($newUploadedPhoto);
-    sendError('Failed to update user: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to update user.', 500);
 }
 
 /**
@@ -1600,7 +1602,8 @@ function handleDelete($conn) {
             if ($photo) removeManagedUserPhoto($photo);
             sendResponse(true, null, 'User deleted permanently');
         }
-        sendError('Failed to delete user: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to delete user.', 500);
     }
 
     $sql = "UPDATE users SET status = 'inactive' WHERE id = ?";
@@ -1608,7 +1611,8 @@ function handleDelete($conn) {
     $stmt->bind_param('i', $id);
 
     if ($stmt->execute()) sendResponse(true, null, 'User archived successfully');
-    sendError('Failed to archive user: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to archive user.', 500);
 }
 
 /**

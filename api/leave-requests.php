@@ -190,7 +190,8 @@ function ensureLeaveRequestCommentsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize leave request comments storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize leave request comments storage.', 500);
     }
 }
 
@@ -282,7 +283,8 @@ function ensureLeaveTypeColumnIsVarchar($conn, $table, $column) {
     if ($dataType === 'enum' || strpos($columnType, 'enum(') === 0) {
         $alterSql = "ALTER TABLE `$table` MODIFY COLUMN `$column` VARCHAR(100) NOT NULL";
         if (!$conn->query($alterSql)) {
-            sendError('Failed to upgrade leave type schema on ' . $table . ': ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to upgrade leave type schema on ' . $table . '.', 500);
         }
     }
 }
@@ -300,7 +302,8 @@ function ensureLeaveTypeStorage($conn) {
                   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($createSql)) {
-        sendError('Failed to initialize leave type storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize leave type storage.', 500);
     }
 
     ensureLeaveTypeColumnIsVarchar($conn, 'leave_request', 'leave_type');
@@ -517,7 +520,8 @@ function handleCreateComment($conn, $data, $role, $selfEmployeeId) {
 
     if (!$insert->execute()) {
         $insert->close();
-        sendError('Failed to save comment: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to save comment.', 500);
     }
 
     $newCommentId = intval($conn->insert_id);
@@ -829,7 +833,8 @@ function handlePost($conn) {
         
         sendResponse(true, ['leave_request_id' => $leave_id], 'Leave request created successfully', 201);
     } else {
-        sendError('Failed to create leave request: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to create leave request.', 500);
     }
 }
 
@@ -893,7 +898,8 @@ function handlePut($conn) {
             $stmt->bind_param('i', $leave_id);
 
             if (!$stmt->execute()) {
-                sendError('Failed to restore leave request: ' . $conn->error, 500);
+                error_log($conn->error);
+                sendError('Failed to restore leave request.', 500);
             }
 
             if ($stmt->affected_rows <= 0) {
@@ -1000,7 +1006,8 @@ function handlePut($conn) {
 
             sendResponse(true, null, "Leave request $label successfully");
         } else {
-            sendError('Failed to update leave request: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to update leave request.', 500);
         }
     } else {
         // Regular update
@@ -1066,7 +1073,8 @@ function handlePut($conn) {
             logAuditTrail($conn, intval($_SESSION['user_id'] ?? 0), 'leave_request', $leave_id, 'update', $currentRecord, $afterRegular, basename(__FILE__));
             sendResponse(true, null, 'Leave request updated successfully');
         } else {
-            sendError('Failed to update leave request: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to update leave request.', 500);
         }
     }
 }
@@ -1123,7 +1131,8 @@ function handleDelete($conn) {
         $delete_stmt->bind_param('i', $leave_id);
 
         if (!$delete_stmt->execute()) {
-            sendError('Failed to delete leave request: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to delete leave request.', 500);
         }
         $delete_stmt->close();
 
@@ -1162,7 +1171,8 @@ function handleDelete($conn) {
         
         sendResponse(true, null, 'Leave request cancelled successfully');
     } else {
-        sendError('Failed to cancel leave request: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to cancel leave request.', 500);
     }
 }
 

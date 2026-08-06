@@ -190,7 +190,8 @@ function ensureProjectDateTimeColumns($conn) {
     foreach ($columns as $column) {
         if (($typesByColumn[$column] ?? '') !== 'datetime') {
             if (!$conn->query("ALTER TABLE projects MODIFY COLUMN {$column} DATETIME NULL")) {
-                sendError('Failed to upgrade project date storage: ' . $conn->error, 500);
+                error_log($conn->error);
+                sendError('Failed to upgrade project date storage.', 500);
             }
         }
     }
@@ -353,7 +354,8 @@ function ensureTaskCollaboratorsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize task collaborators storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task collaborators storage.', 500);
     }
 }
 
@@ -655,7 +657,8 @@ function handlePost($conn) {
         
         sendResponse(true, ['project_id' => $project_id], 'Project created successfully', 201);
     } else {
-        sendError('Failed to create project: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to create project.', 500);
     }
 }
 
@@ -856,7 +859,7 @@ function handlePut($conn) {
         );
         if (!$updStmt) sendError('Failed to start project.', 500);
         $updStmt->bind_param('isii', $new_manager_id, $start_date, $contract_signed, $project_id);
-        if (!$updStmt->execute()) sendError('Failed to start project: ' . $conn->error, 500);
+        if (!$updStmt->execute()) { error_log($conn->error); sendError('Failed to start project.', 500); }
         $updStmt->close();
 
         if ($user_id = checkAuthentication()) {
@@ -929,7 +932,8 @@ function handlePut($conn) {
         
         sendResponse(true, null, 'Project updated successfully');
     } else {
-        sendError('Failed to update project: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to update project.', 500);
     }
 }
 
@@ -962,7 +966,8 @@ function handleDelete($conn) {
             }
             sendResponse(true, null, 'Project permanently deleted');
         } else {
-            sendError('Failed to delete project: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to delete project.', 500);
         }
     } else {
         // Soft delete (archive)
@@ -976,7 +981,8 @@ function handleDelete($conn) {
             }
             sendResponse(true, null, 'Project archived successfully');
         } else {
-            sendError('Failed to archive project: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to archive project.', 500);
         }
     }
 }

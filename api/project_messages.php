@@ -44,7 +44,8 @@ function ensureProjectMessagesTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize project messages storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize project messages storage.', 500);
     }
 }
 
@@ -68,7 +69,8 @@ function ensureTaskCollaboratorsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize task collaborators storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task collaborators storage.', 500);
     }
 }
 
@@ -521,7 +523,8 @@ function handlePost($conn) {
 
     if (!$stmt->execute()) {
         $stmt->close();
-        sendError('Failed to send message: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to send message.', 500);
     }
 
     $newId = intval($conn->insert_id);

@@ -1387,7 +1387,8 @@ function handlePost($conn) {
         if ($stmt->errno === 1062) {
             sendError('Employee email already exists.', 409);
         }
-        sendError('Failed to create employee: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to create employee.', 500);
     }
 }
 
@@ -1729,7 +1730,8 @@ function handlePut($conn) {
             if ($stmt->errno === 1062) {
                 sendError('Employee email already exists.', 409);
             }
-            sendError('Failed to update employee: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to update employee.', 500);
         }
     }
 
@@ -1879,7 +1881,8 @@ function handleDelete($conn) {
             'Employee terminated successfully'
         );
     } else {
-        sendError('Failed to terminate employee: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to terminate employee.', 500);
     }
 }
 

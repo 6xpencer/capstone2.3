@@ -814,7 +814,8 @@ function handlePost($conn) {
         ];
         sendResponse(true, $response_data, 'Client created successfully. A pending project and draft contract have been prepared.', 201);
     } else {
-        sendError('Failed to create client: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to create client.', 500);
     }
 }
 
@@ -1199,7 +1200,8 @@ function handleDelete($conn) {
             }
             sendResponse(true, null, 'Client and all related data permanently deleted');
         } else {
-            sendError('Failed to delete client: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to delete client.', 500);
         }
     } else {
         // === SOFT DELETE (ARCHIVE): Cascade archive to related entities ===
@@ -1219,7 +1221,8 @@ function handleDelete($conn) {
 
             sendResponse(true, null, 'Client archived and all related projects/tasks dissolved');
         } else {
-            sendError('Failed to archive client: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to archive client.', 500);
         }
     }
 }

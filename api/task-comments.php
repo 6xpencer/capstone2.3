@@ -49,7 +49,8 @@ function ensureTaskCollaboratorsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize task collaborators storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task collaborators storage.', 500);
     }
 }
 
@@ -76,7 +77,8 @@ function ensureTaskCommentsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize task comments storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task comments storage.', 500);
     }
 
     ensureTaskCommentArchiveColumn($conn);
@@ -97,7 +99,8 @@ function ensureTaskCommentArchiveColumn($conn) {
                   ADD COLUMN attachment_archived TINYINT(1) NOT NULL DEFAULT 0
                   AFTER attachment_size";
         if (!$conn->query($alter)) {
-            sendError('Failed to update task comments storage: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to update task comments storage.', 500);
         }
     }
 }
@@ -255,9 +258,13 @@ function storeSingleAttachment($taskId, $file) {
         sendError('Failed to store uploaded attachment.', 500);
     }
 
-    $mime = function_exists('mime_content_type')
-        ? (string)(mime_content_type($targetPath) ?: 'application/octet-stream')
-        : (string)($file['type'] ?? 'application/octet-stream');
+    // Verify actual MIME type from file contents (not the client-supplied type header).
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = $finfo->file($targetPath);
+    if ($mime !== 'application/pdf') {
+        unlink($targetPath);
+        sendError('Only PDF files are allowed.', 400);
+    }
 
     return [$relativePath, $baseName, $mime, $size];
 }
@@ -319,7 +326,8 @@ function insertTaskCommentRow($conn, $taskId, $userId, $parentCommentId, $commen
 
     if (!$insert->execute()) {
         $insert->close();
-        sendError('Failed to save task comment: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to save task comment.', 500);
     }
     $newCommentId = intval($conn->insert_id);
     $insert->close();
@@ -394,7 +402,8 @@ function handleAttachmentAction($conn, $payload, $role, $userId, $action) {
         $stmt->bind_param('ii', $archived, $commentId);
         if (!$stmt->execute()) {
             $stmt->close();
-            sendError('Failed to update attachment archive status: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to update attachment archive status.', 500);
         }
         $stmt->close();
 
@@ -427,7 +436,8 @@ function handleAttachmentAction($conn, $payload, $role, $userId, $action) {
             $stmt->bind_param('i', $commentId);
             if (!$stmt->execute()) {
                 $stmt->close();
-                sendError('Failed to remove attachment: ' . $conn->error, 500);
+                error_log($conn->error);
+                sendError('Failed to remove attachment.', 500);
             }
             $stmt->close();
         } else {
@@ -436,7 +446,8 @@ function handleAttachmentAction($conn, $payload, $role, $userId, $action) {
             $stmt->bind_param('i', $commentId);
             if (!$stmt->execute()) {
                 $stmt->close();
-                sendError('Failed to remove attachment row: ' . $conn->error, 500);
+                error_log($conn->error);
+                sendError('Failed to remove attachment row.', 500);
             }
             $stmt->close();
         }

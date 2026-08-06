@@ -354,9 +354,9 @@ function handlePost($conn) {
         "INSERT INTO contracts (client_id, title, body, token, token_expires_at, sent_at, created_by)
          VALUES (?, ?, ?, ?, ?, NOW(), ?)"
     );
-    if (!$ins) sendError('Failed to create contract: ' . $conn->error, 500);
+    if (!$ins) { error_log($conn->error); sendError('Failed to create contract.', 500); }
     $ins->bind_param('issssi', $client_id, $title, $body, $token, $expires_at, $created_by);
-    if (!$ins->execute()) sendError('Failed to save contract: ' . $conn->error, 500);
+    if (!$ins->execute()) { error_log($conn->error); sendError('Failed to save contract.', 500); }
     $contract_id = $conn->insert_id;
     $ins->close();
 
@@ -469,7 +469,7 @@ function handlePutContract($conn) {
     $upd  = $conn->prepare($sql);
     if (!$upd) sendError('Failed to prepare update.', 500);
     $upd->bind_param($types, ...$params);
-    if (!$upd->execute()) sendError('Failed to update contract: ' . $conn->error, 500);
+    if (!$upd->execute()) { error_log($conn->error); sendError('Failed to update contract.', 500); }
     $upd->close();
 
     if ($user_id = checkAuthentication()) {

@@ -84,7 +84,8 @@ function ensureLeaveTypeColumnIsVarchar($conn, $table, $column) {
     if ($dataType === 'enum' || strpos($columnType, 'enum(') === 0) {
         $alterSql = "ALTER TABLE `$table` MODIFY COLUMN `$column` VARCHAR(100) NOT NULL";
         if (!$conn->query($alterSql)) {
-            sendError('Failed to upgrade leave type schema on ' . $table . ': ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to upgrade leave type schema on ' . $table . '.', 500);
         }
     }
 }
@@ -102,7 +103,8 @@ function ensureLeaveTypeStorage($conn) {
                   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($createSql)) {
-        sendError('Failed to initialize leave type storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize leave type storage.', 500);
     }
 
     ensureLeaveTypeColumnIsVarchar($conn, 'leave_request', 'leave_type');
@@ -225,7 +227,8 @@ function handlePost($conn) {
     }
 
     if ($conn->errno === 1062) sendError('Leave type name or key already exists', 409);
-    sendError('Failed to create leave type: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to create leave type.', 500);
 }
 
 function handlePut($conn) {
@@ -278,7 +281,8 @@ function handlePut($conn) {
     }
 
     if ($conn->errno === 1062) sendError('Leave type name already exists', 409);
-    sendError('Failed to update leave type: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to update leave type.', 500);
 }
 
 function handleDelete($conn) {
@@ -319,14 +323,16 @@ function handleDelete($conn) {
         if (!$stmt) sendError('Failed to prepare delete', 500);
         $stmt->bind_param('i', $id);
         if ($stmt->execute()) sendResponse(true, null, 'Leave type deleted permanently');
-        sendError('Failed to delete leave type: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to delete leave type.', 500);
     }
 
     $stmt = $conn->prepare("UPDATE leave_type SET is_active = 0 WHERE leave_type_id = ?");
     if (!$stmt) sendError('Failed to prepare archive update', 500);
     $stmt->bind_param('i', $id);
     if ($stmt->execute()) sendResponse(true, fetchLeaveTypeById($conn, $id), 'Leave type archived successfully');
-    sendError('Failed to archive leave type: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to archive leave type.', 500);
 }
 
 closeDBConnection($conn);

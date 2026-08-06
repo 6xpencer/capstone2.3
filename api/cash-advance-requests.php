@@ -388,7 +388,8 @@ function handlePost($conn) {
     $stmt->bind_param('isdssi', $employeeId, $requestDate, $amount, $safeReason, $status, $currentUserId);
     if (!$stmt->execute()) {
         $stmt->close();
-        sendError('Failed to submit cash advance request: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to submit cash advance request.', 500);
     }
     $requestId = intval($conn->insert_id);
     $stmt->close();
@@ -534,7 +535,8 @@ function handlePut($conn) {
     $stmt->bind_param($types, ...$params);
     if (!$stmt->execute()) {
         $stmt->close();
-        sendError('Failed to update cash advance request: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to update cash advance request.', 500);
     }
     if ($stmt->affected_rows <= 0) {
         $stmt->close();
@@ -582,7 +584,8 @@ function handleDelete($conn) {
     $stmt->bind_param('i', $id);
     if (!$stmt->execute()) {
         $stmt->close();
-        sendError('Failed to delete cash advance request: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to delete cash advance request.', 500);
     }
     if ($stmt->affected_rows <= 0) {
         $stmt->close();

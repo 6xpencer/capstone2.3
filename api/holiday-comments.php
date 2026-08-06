@@ -59,7 +59,8 @@ function ensureHolidayTableExists($conn) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($createSql)) {
-        sendError('Failed to initialize holiday storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize holiday storage.', 500);
     }
 }
 
@@ -81,7 +82,8 @@ function ensureHolidayCommentsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize holiday comments storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize holiday comments storage.', 500);
     }
 }
 
@@ -222,7 +224,8 @@ function handleCreateComment($conn) {
 
     if (!$insert->execute()) {
         $insert->close();
-        sendError('Failed to save comment: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to save comment.', 500);
     }
 
     $newCommentId = intval($conn->insert_id);
@@ -271,7 +274,8 @@ function handleDeleteComment($conn) {
     $stmt->bind_param('i', $commentId);
     if (!$stmt->execute()) {
         $stmt->close();
-        sendError('Failed to delete comment: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to delete comment.', 500);
     }
     $stmt->close();
 

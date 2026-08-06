@@ -32,7 +32,8 @@ function ensureTaskCollaboratorsTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize task collaborators storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize task collaborators storage.', 500);
     }
 }
 
@@ -271,7 +272,8 @@ function handleCreateReceived($conn) {
 
         sendResponse(true, ['id' => $id], 'Document recorded');
     } else {
-        sendError('Failed to record document: ' . $conn->error);
+        error_log($conn->error);
+        sendError('Failed to record document.');
     }
 }
 

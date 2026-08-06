@@ -222,7 +222,8 @@ function handlePost($conn) {
     $stmt->bind_param('isdssi', $employeeId, $workDate, $hoursRequested, $safeReason, $status, $currentUserId);
     if (!$stmt->execute()) {
         $stmt->close();
-        sendError('Failed to submit overtime request: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to submit overtime request.', 500);
     }
     $requestId = intval($conn->insert_id);
     $stmt->close();
@@ -327,7 +328,8 @@ function handlePut($conn) {
     $stmt->bind_param($types, ...$params);
     if (!$stmt->execute()) {
         $stmt->close();
-        sendError('Failed to update overtime request: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to update overtime request.', 500);
     }
     if ($stmt->affected_rows <= 0) {
         $stmt->close();
@@ -413,7 +415,8 @@ function handleDelete($conn) {
     $stmt->bind_param('i', $id);
     if (!$stmt->execute()) {
         $stmt->close();
-        sendError('Failed to delete overtime request: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to delete overtime request.', 500);
     }
     if ($stmt->affected_rows <= 0) {
         $stmt->close();

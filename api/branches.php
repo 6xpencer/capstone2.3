@@ -282,7 +282,8 @@ function handlePost($conn) {
         
         sendResponse(true, ['branch_id' => $branch_id], 'Branch created successfully', 201);
     } else {
-        sendError('Failed to create branch: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to create branch.', 500);
     }
 }
 
@@ -360,7 +361,8 @@ function handlePut($conn) {
         
         sendResponse(true, null, 'Branch updated successfully');
     } else {
-        sendError('Failed to update branch: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to update branch.', 500);
     }
 }
 
@@ -399,7 +401,8 @@ function handleDelete($conn) {
             }
             sendResponse(true, null, 'Branch deleted permanently');
         } else {
-            sendError('Failed to delete branch: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to delete branch.', 500);
         }
     } else {
         // Soft delete - set status to inactive
@@ -413,7 +416,8 @@ function handleDelete($conn) {
             }
             sendResponse(true, null, 'Branch archived successfully');
         } else {
-            sendError('Failed to archive branch: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to archive branch.', 500);
         }
     }
 }

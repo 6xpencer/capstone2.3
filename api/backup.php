@@ -284,7 +284,7 @@ function executeSqlFileStatements($conn, $filePath) {
             $preview = preg_replace('/\s+/', ' ', $sql);
             return [
                 'success' => false,
-                'message' => $conn->error ?: 'SQL execution failed.',
+                'message' => 'SQL execution failed.',
                 'executed' => $executed,
                 'line' => $lineNumber,
                 'statement_preview' => substr((string)$preview, 0, 180),
@@ -311,7 +311,7 @@ function executeSqlFileStatements($conn, $filePath) {
             $preview = preg_replace('/\s+/', ' ', $remaining);
             return [
                 'success' => false,
-                'message' => $conn->error ?: 'SQL execution failed.',
+                'message' => 'SQL execution failed.',
                 'executed' => $executed,
                 'statement_preview' => substr((string)$preview, 0, 180),
             ];

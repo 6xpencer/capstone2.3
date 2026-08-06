@@ -51,7 +51,8 @@ function ensureProfileEditRequestTable($conn) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
     if (!$conn->query($sql)) {
-        sendError('Failed to initialize profile edit request storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to initialize profile edit request storage.', 500);
     }
 }
 

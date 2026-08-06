@@ -185,7 +185,8 @@ function saveSelfServicePayslipArchiveState($conn, $payrollId, $userId, $mode) {
     $stmt->bind_param('ii', $payrollId, $userId);
     if (!$stmt->execute()) {
         $stmt->close();
-        sendError('Failed to update payslip archive storage: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to update payslip archive storage.', 500);
     }
     $stmt->close();
 }
@@ -416,7 +417,8 @@ function handleBulkStatusUpdate($conn, $data) {
     bindDynamicParams($updateStmt, 's' . str_repeat('i', count($eligibleIds)), $updateParams);
 
     if (!$updateStmt->execute()) {
-        sendError('Failed to update payroll records: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to update payroll records.', 500);
     }
     $updateStmt->close();
 
@@ -885,7 +887,8 @@ function handlePost($conn) {
             'net_pay' => floatval($afterRow['net_pay'] ?? $net_pay)
         ], 'Payroll record created successfully', 201);
     } else {
-        sendError('Failed to create payroll record: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to create payroll record.', 500);
     }
 }
 
@@ -1116,7 +1119,8 @@ function handlePut($conn) {
 
         sendResponse(true, $responseData, 'Payroll record updated successfully');
     } else {
-        sendError('Failed to update payroll record: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to update payroll record.', 500);
     }
 }
 
@@ -1162,7 +1166,8 @@ function handleDelete($conn) {
         
         sendResponse(true, null, 'Payroll record deleted successfully');
     } else {
-        sendError('Failed to delete payroll record: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to delete payroll record.', 500);
     }
 }
 

@@ -147,6 +147,11 @@ function setActiveSessionUserFromRecord($user, $mustResetPassword = false) {
         sendError('Invalid user session data', 500);
     }
 
+    // Prevent session fixation: regenerate session ID on every identity switch.
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_regenerate_id(true);
+    }
+
     $employeeId = isset($user['employee_id']) && $user['employee_id'] !== '' ? intval($user['employee_id']) : null;
     $branchId = isset($user['branch_id']) && $user['branch_id'] !== '' ? intval($user['branch_id']) : null;
     $role = strtolower(trim((string)($user['role'] ?? '')));
@@ -1310,7 +1315,8 @@ function handleRegister($conn) {
         
         sendResponse(true, ['user_id' => $user_id], 'User registered successfully', 201);
     } else {
-        sendError('Failed to register user: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to register user.', 500);
     }
 }
 

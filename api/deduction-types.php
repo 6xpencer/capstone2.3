@@ -195,7 +195,8 @@ function handlePost($conn) {
     }
 
     if ($conn->errno === 1062) sendError('Deduction type name already exists', 409);
-    sendError('Failed to create deduction type: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to create deduction type.', 500);
 }
 
 function handlePut($conn) {
@@ -328,7 +329,8 @@ function handlePut($conn) {
     }
 
     if ($conn->errno === 1062) sendError('Deduction type name already exists', 409);
-    sendError('Failed to update deduction type: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to update deduction type.', 500);
 }
 
 function handleDelete($conn) {
@@ -348,14 +350,16 @@ function handleDelete($conn) {
         if (!$stmt) sendError('Failed to prepare delete', 500);
         $stmt->bind_param('i', $id);
         if ($stmt->execute()) sendResponse(true, null, 'Deduction type deleted permanently');
-        sendError('Failed to delete deduction type: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to delete deduction type.', 500);
     }
 
     $stmt = $conn->prepare("UPDATE deduction_type SET is_active = 0 WHERE deduction_type_id = ?");
     if (!$stmt) sendError('Failed to prepare archive update', 500);
     $stmt->bind_param('i', $id);
     if ($stmt->execute()) sendResponse(true, fetchDeductionTypeById($conn, $id), 'Deduction type archived successfully');
-    sendError('Failed to archive deduction type: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to archive deduction type.', 500);
 }
 
 closeDBConnection($conn);

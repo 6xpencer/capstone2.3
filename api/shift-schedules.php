@@ -185,7 +185,8 @@ function handlePost($conn) {
         sendResponse(true, ['shift_schedule_id' => $conn->insert_id], 'Shift schedule created successfully', 201);
     }
 
-    sendError('Failed to create shift schedule: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to create shift schedule.', 500);
 }
 
 function handlePut($conn) {
@@ -315,7 +316,8 @@ function handlePut($conn) {
         sendResponse(true, null, 'Shift schedule updated successfully');
     }
 
-    sendError('Failed to update shift schedule: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to update shift schedule.', 500);
 }
 
 function handleDelete($conn) {
@@ -335,14 +337,16 @@ function handleDelete($conn) {
         if (!$stmt) sendError('Failed to prepare delete', 500);
         $stmt->bind_param('i', $id);
         if ($stmt->execute()) sendResponse(true, null, 'Shift schedule deleted permanently');
-        sendError('Failed to delete shift schedule: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to delete shift schedule.', 500);
     }
 
     $stmt = $conn->prepare("UPDATE shift_schedule SET status = 'cancelled' WHERE shift_schedule_id = ?");
     if (!$stmt) sendError('Failed to prepare archive update', 500);
     $stmt->bind_param('i', $id);
     if ($stmt->execute()) sendResponse(true, null, 'Shift schedule cancelled successfully');
-    sendError('Failed to cancel shift schedule: ' . $conn->error, 500);
+    error_log($conn->error);
+    sendError('Failed to cancel shift schedule.', 500);
 }
 
 closeDBConnection($conn);

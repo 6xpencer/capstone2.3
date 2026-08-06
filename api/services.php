@@ -259,10 +259,18 @@ function storeServiceCertificateTemplateUpload($serviceId) {
         sendError('Failed to store uploaded certificate template.', 500);
     }
 
+    // Verify actual MIME type from file contents (not the client-supplied type header).
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $actualMime = $finfo->file($fullPath);
+    if ($actualMime !== $allowedMimeByExt[$ext]) {
+        unlink($fullPath);
+        sendError('Uploaded file content does not match its extension.', 400);
+    }
+
     return [
         'path' => $relativeDir . '/' . $filename,
         'name' => $originalName,
-        'mime' => $allowedMimeByExt[$ext],
+        'mime' => $actualMime,
         'size' => intval($file['size'] ?? 0),
     ];
 }
@@ -290,7 +298,8 @@ function handleCertificateTemplateUpload($conn) {
     );
     if (!$stmt) {
         deleteServiceCertificateFile($stored['path']);
-        sendError('Failed to save certificate template: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to save certificate template.', 500);
     }
 
     $stmt->bind_param(
@@ -304,7 +313,8 @@ function handleCertificateTemplateUpload($conn) {
     if (!$stmt->execute()) {
         $stmt->close();
         deleteServiceCertificateFile($stored['path']);
-        sendError('Failed to save certificate template: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to save certificate template.', 500);
     }
     $stmt->close();
 
@@ -345,12 +355,14 @@ function handleCertificateTemplateDelete($conn) {
          WHERE service_id = ?"
     );
     if (!$stmt) {
-        sendError('Failed to remove certificate template: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to remove certificate template.', 500);
     }
     $stmt->bind_param('i', $serviceId);
     if (!$stmt->execute()) {
         $stmt->close();
-        sendError('Failed to remove certificate template: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to remove certificate template.', 500);
     }
     $stmt->close();
 
@@ -392,7 +404,8 @@ function attachChecklistsToServices($conn, $services, $includeArchivedChecklists
 
     $stmt = $conn->prepare($sql);
     if (!$stmt) {
-        sendError('Failed to load service checklists: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to load service checklists.', 500);
     }
 
     $types = str_repeat('i', count($ids));
@@ -486,7 +499,8 @@ function handlePost($conn) {
             sendResponse(true, ['service_id' => $conn->insert_id], 'Service created', 201);
         } else {
             if ($stmt->errno === 1062) sendError('Service name already exists.', 409);
-            sendError('Failed to create service: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to create service.', 500);
         }
     } elseif ($type === 'checklist') {
         $required = ['service_id', 'task_name'];
@@ -508,7 +522,8 @@ function handlePost($conn) {
             sendResponse(true, ['checklist_id' => $conn->insert_id], 'Checklist item added', 201);
         } else {
             if ($stmt->errno === 1062) sendError('Checklist task name already exists for this service.', 409);
-            sendError('Failed to add checklist item: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to add checklist item.', 500);
         }
     }
 }
@@ -535,7 +550,8 @@ function handlePut($conn) {
             sendResponse(true, null, 'Service updated');
         } else {
             if ($stmt->errno === 1062) sendError('Service name already exists.', 409);
-            sendError('Update failed: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Update failed.', 500);
         }
     } elseif ($type === 'checklist') {
         $checklist = getChecklist($conn, $id);
@@ -558,7 +574,8 @@ function handlePut($conn) {
             if ($stmt->execute()) {
                 sendResponse(true, null, 'Checklist item restored');
             } else {
-                sendError('Restore failed: ' . $conn->error, 500);
+                error_log($conn->error);
+                sendError('Restore failed.', 500);
             }
         }
 
@@ -581,7 +598,8 @@ function handlePut($conn) {
             sendResponse(true, null, 'Checklist item updated');
         } else {
             if ($stmt->errno === 1062) sendError('Checklist task name already exists for this service.', 409);
-            sendError('Update failed: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Update failed.', 500);
         }
     }
 }
@@ -612,7 +630,8 @@ function handleDelete($conn) {
         if ($stmt->execute()) {
             sendResponse(true, null, 'Service deleted');
         } else {
-            sendError('Deletion failed: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Deletion failed.', 500);
         }
     } else {
         $checklist = getChecklist($conn, $id);
@@ -635,7 +654,8 @@ function handleDelete($conn) {
         if ($stmt->execute()) {
             sendResponse(true, null, 'Checklist item archived');
         } else {
-            sendError('Deletion failed: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Deletion failed.', 500);
         }
     }
 }

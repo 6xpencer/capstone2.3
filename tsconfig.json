@@ -28,6 +28,8 @@
     "node_modules",
     "api",
     "backups",
-    "database"
+    "database",
+    "my-app",
+    "ui-ux-pro-max-skill"
   ]
 }

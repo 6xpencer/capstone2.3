@@ -89,7 +89,8 @@ function reportQueryRows($conn, $sql, $types = '', $params = []) {
     if ($types !== '' && !empty($params)) {
         $stmt = $conn->prepare($sql);
         if (!$stmt) {
-            sendError('Failed to prepare report query: ' . $conn->error, 500);
+            error_log($conn->error);
+            sendError('Failed to prepare report query.', 500);
         }
 
         $bindParams = [$types];
@@ -116,7 +117,8 @@ function reportQueryRows($conn, $sql, $types = '', $params = []) {
 
     $result = $conn->query($sql);
     if (!$result) {
-        sendError('Failed to execute report query: ' . $conn->error, 500);
+        error_log($conn->error);
+        sendError('Failed to execute report query.', 500);
     }
 
     $rows = [];
