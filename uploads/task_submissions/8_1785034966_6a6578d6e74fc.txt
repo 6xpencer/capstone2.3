@@ -1,0 +1,9 @@
+bluesmind api key "kristinedais--@gmail.com"
+https://api.bluesminds.com/v1
+
+sk-XiAwEWJbQd6q7WT3h7HbAaZ37BaOkgMFk9FlgeTfDwmGByT5
+sk-hREFyfnOD57oEs6PdEkZtbk5UCGPCnL9NBi6enfPYpWZbeUO
+sk-OmMO6JgK8Pg4Wj2uy0rE1bO9gwNrIcKznDixX5vTPBUsL9JZ-06
+sk-6p0SKzFurAUWSirbn40kzDANhawIQ7zvN1bGLoKTtliT5zJ8-07
+sk-m8AfYkdyiE6eBD9yzbyLpGHHiEok7XOI2j5W0CeKgGKf3ePI-08
+sk-7yzP4VMkIWaAEJfyH3xj6NSvJxl9FTAH0ci0pYrfkliIesNc-13

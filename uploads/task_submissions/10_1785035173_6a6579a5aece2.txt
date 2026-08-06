@@ -1,0 +1,9 @@
+
+Remove-Item -Recurse -Force .git
+git init
+git remote add origin 
+
+
+
+CLEAN CACHE
+$ Remove-Item -Recurse -Force "C:\xampp\htdocs\capstone1\.next"

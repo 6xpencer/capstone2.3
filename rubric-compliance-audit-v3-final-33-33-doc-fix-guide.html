@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubric Compliance Audit v4 - Capstone System Testing and UAT</title>
+<style>
+  :root {
+    --ink: #172033;
+    --muted: #5f6b7a;
+    --line: #d8dee8;
+    --paper: #ffffff;
+    --page: #eef1f5;
+    --good: #16794b;
+    --good-bg: #eaf7f0;
+    --warn: #9a5b00;
+    --warn-bg: #fff5df;
+    --bad: #b42318;
+    --bad-bg: #fff0ee;
+    --info: #205493;
+    --info-bg: #edf5ff;
+    --neutral: #4f5d70;
+    --neutral-bg: #eef2f6;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  header {
+    background: #172033;
+    color: #fff;
+    padding: 26px 30px;
+  }
+
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    letter-spacing: 0;
+  }
+
+  header p {
+    margin: 0;
+    color: #c7d0dc;
+    font-size: 13px;
+  }
+
+  main {
+    width: min(1240px, calc(100% - 32px));
+    margin: 22px auto 34px;
+  }
+
+  .verdict {
+    border-left: 5px solid var(--bad);
+    background: var(--bad-bg);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+
+  .verdict strong { color: var(--bad); }
+
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(145px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .metric {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 15px;
+    min-height: 92px;
+  }
+
+  .metric .value {
+    display: block;
+    font-size: 28px;
+    font-weight: 750;
+    line-height: 1.1;
+  }
+
+  .metric .label {
+    display: block;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  section {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+
+  section h2 {
+    margin: 0;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+    background: #f7f9fb;
+    font-size: 16px;
+  }
+
+  section h3 {
+    margin: 18px 16px 8px;
+    font-size: 14px;
+  }
+
+  .content { padding: 14px 16px; }
+  .content p:first-child { margin-top: 0; }
+  .content p:last-child { margin-bottom: 0; }
+
+  .notice {
+    margin: 12px 16px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--info);
+    background: var(--info-bg);
+  }
+
+  .notice.warn {
+    border-color: var(--warn);
+    background: var(--warn-bg);
+  }
+
+  .notice.bad {
+    border-color: var(--bad);
+    background: var(--bad-bg);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--line);
+    background: #f7f9fb;
+    color: #4c596b;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 9px 11px;
+    border-bottom: 1px solid #e8ecf1;
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  code {
+    padding: 1px 4px;
+    border: 1px solid #dce2ea;
+    border-radius: 3px;
+    background: #f4f6f8;
+    color: #263247;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11.5px;
+  }
+
+  .status {
+    display: inline-block;
+    min-width: 76px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .supported { color: var(--good); background: var(--good-bg); }
+  .partial { color: var(--warn); background: var(--warn-bg); }
+  .verify { color: var(--info); background: var(--info-bg); }
+  .blocked { color: var(--bad); background: var(--bad-bg); }
+  .doc { color: var(--neutral); background: var(--neutral-bg); }
+
+  .compact-list {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  .compact-list li { margin: 6px 0; }
+
+  .formula-grid td:nth-child(2),
+  .formula-grid td:nth-child(3) {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+  }
+
+  footer {
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+    padding: 8px 0 24px;
+  }
+
+  @media (max-width: 900px) {
+    .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .summary .metric:last-child { grid-column: 1 / -1; }
+    section { overflow-x: auto; }
+    table { min-width: 760px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    header { padding: 18px 20px; }
+    main { width: 100%; margin: 12px 0; }
+    section, .metric { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rubric Compliance Audit Report - v4</h1>
+  <p>
+    Source workbook: Capstone_System_Testing_and_UAT_Template.xlsx |
+    Project: C:\xampp\htdocs\capstone1 |
+    Audit date: 2026-08-05 |
+    Legacy filename retained for compatibility
+  </p>
+</header>
+
+<main>
+  <div class="verdict">
+    <strong>Verdict: No, the testing and UAT document is not fully applied or submission-ready.</strong>
+    The system has substantial implementation coverage, but the workbook count is wrong, several test
+    scenarios or tester notes do not match the application, execution evidence is missing, the UAT
+    signatures are placeholders, and a source-code credential contradicts the entered Security score.
+  </div>
+
+  <div class="summary">
+    <div class="metric">
+      <span class="value">30</span>
+      <span class="label">Executable workbook cases</span>
+    </div>
+    <div class="metric">
+      <span class="value" style="color:var(--good)">26</span>
+      <span class="label">Implementation supported</span>
+    </div>
+    <div class="metric">
+      <span class="value" style="color:var(--warn)">3</span>
+      <span class="label">Scenario mismatches</span>
+    </div>
+    <div class="metric">
+      <span class="value" style="color:var(--info)">1</span>
+      <span class="label">Controlled test required</span>
+    </div>
+    <div class="metric">
+      <span class="value" style="color:var(--bad)">6</span>
+      <span class="label">Document/UAT blockers</span>
+    </div>
+  </div>
+
+  <section>
+    <h2>What The Statuses Mean</h2>
+    <div class="content">
+      <p>
+        <span class="status supported">SUPPORTED</span>
+        means current source code or a limited runtime check supports the required behavior. It does
+        <strong>not</strong> prove that the workbook test was executed exactly as written.
+      </p>
+      <p>
+        <span class="status partial">PARTIAL</span>
+        means the application has related behavior, but the workbook procedure or acceptance wording
+        cannot be followed exactly.
+      </p>
+      <p>
+        <span class="status verify">VERIFY</span>
+        means implementation exists, but a controlled data set and expected-versus-actual result are
+        still required before recording Pass.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Critical Findings</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:90px">Severity</th>
+          <th style="width:240px">Finding</th>
+          <th>Evidence and required action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="status blocked">CRITICAL</span></td>
+          <td>SMTP credential is embedded in source</td>
+          <td>
+            <code>api/config.php:36-41</code> sets SMTP fallbacks in application code, including a
+            credential at line 40. Remove the credential fallback, load it only from environment
+            configuration, and rotate the exposed credential. Until corrected, the UAT Security score
+            of 5.0 is contradicted by the audited source.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="status blocked">BLOCKER</span></td>
+          <td>Dashboard omits ST-502</td>
+          <td>
+            Level 3 contains 19 cases in rows 5-23, but Dashboard formulas stop at row 22. The workbook
+            therefore reports 18 Level 3 cases and 29 total cases instead of the correct 19 and 30.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="status blocked">BLOCKER</span></td>
+          <td>UAT sign-off is not completed</td>
+          <td>
+            Participant cells <code>E6:E10</code> contain the word <code>Signed</code>, not signatures or
+            initials. The formal approver is <code>Engr. John Doe</code>, and signature cell
+            <code>B48</code> contains only underscores. Replace all placeholder data with real,
+            attributable acceptance evidence.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="status blocked">BLOCKER</span></td>
+          <td>No reproducible test evidence</td>
+          <td>
+            No Jest, Vitest, PHPUnit, Playwright, Cypress, or equivalent application test suites were
+            found. The workbook contains Pass labels and generic notes, but no scripts, screenshots,
+            logs, raw results, defect references, or actual-result fields that reproduce all 30 cases.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="status partial">HIGH</span></td>
+          <td>Configured lint command fails</td>
+          <td>
+            <code>npm run lint</code> crashes while loading <code>react/display-name</code> under
+            ESLint 10.8.0 and also scans repository agent assets that are not ignored. Repair the
+            ESLint/Next plugin version compatibility and ignore non-application directories before
+            claiming maintainability verification.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Verification Performed</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:230px">Check</th>
+          <th style="width:100px">Result</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Local services</td>
+          <td><span class="status supported">PASS</span></td>
+          <td>HTTP ports 80 and 3000 and MariaDB port 3306 were listening; the Next.js login page returned HTTP 200.</td>
+        </tr>
+        <tr>
+          <td>PHP syntax</td>
+          <td><span class="status supported">PASS</span></td>
+          <td>All 68 PHP files under <code>api/</code> passed <code>php -l</code>.</td>
+        </tr>
+        <tr>
+          <td>TypeScript</td>
+          <td><span class="status supported">PASS</span></td>
+          <td><code>npx tsc --noEmit --pretty false</code> completed successfully.</td>
+        </tr>
+        <tr>
+          <td>Focused unit smoke checks</td>
+          <td><span class="status supported">PASS</span></td>
+          <td>
+            Runtime checks passed for email validation, bcrypt hash length, password match/mismatch,
+            and HTML input encoding. These cover parts of UT-101, UT-103, UT-104, and UT-107.
+          </td>
+        </tr>
+        <tr>
+          <td>Session cookie flags</td>
+          <td><span class="status supported">PASS</span></td>
+          <td>
+            The local session endpoint issued a cookie with <code>HttpOnly</code> and
+            <code>SameSite=Lax</code>. <code>Secure</code> was false because the audited origin uses
+            plain HTTP; production deployment must use HTTPS so Secure is enabled.
+          </td>
+        </tr>
+        <tr>
+          <td>Login password masking</td>
+          <td><span class="status supported">PASS</span></td>
+          <td>The live login password control rendered as <code>type="password"</code>.</td>
+        </tr>
+        <tr>
+          <td>Access Denied page</td>
+          <td><span class="status supported">PASS</span></td>
+          <td><code>/403</code> rendered the expected Access Denied content.</td>
+        </tr>
+        <tr>
+          <td>Repository lint command</td>
+          <td><span class="status blocked">FAIL</span></td>
+          <td><code>npm run lint</code> failed before completing analysis.</td>
+        </tr>
+        <tr>
+          <td>Production build</td>
+          <td><span class="status verify">INCONCLUSIVE</span></td>
+          <td>
+            The initial build exceeded the two-minute check window while the development server was
+            active. It was not repeated against the same <code>.next</code> directory to avoid disrupting
+            the running application.
+          </td>
+        </tr>
+        <tr>
+          <td>Full 30-case execution</td>
+          <td><span class="status verify">NOT RUN</span></td>
+          <td>
+            No isolated test database or approved disposable fixtures were provided. The audit did not
+            create, edit, delete, approve, email, or export live business records.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Level 1 - Unit Testing (7 cases)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:76px">ID</th>
+          <th style="width:170px">Audit status</th>
+          <th>Implementation evidence</th>
+          <th style="width:260px">Evidence still required</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>UT-101</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>api/utils.php:504-505</code> uses <code>FILTER_VALIDATE_EMAIL</code>; focused valid/invalid smoke checks passed.</td>
+          <td>Add an automated data-driven test for all workbook examples and boundary formats.</td>
+        </tr>
+        <tr>
+          <td><strong>UT-102</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>api/auth.php:1242-1253</code> enforces length, uppercase, number, and special character rules; equivalent checks exist in password-change flows.</td>
+          <td>Add direct tests for each failed rule and a successful strong password.</td>
+        </tr>
+        <tr>
+          <td><strong>UT-103</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>api/utils.php:2836-2837</code> uses <code>PASSWORD_BCRYPT</code>; focused hash length/prefix check passed.</td>
+          <td>Store automated proof that repeated hashing creates different salts and valid 60-character hashes.</td>
+        </tr>
+        <tr>
+          <td><strong>UT-104</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>api/utils.php:2846-2847</code> uses <code>password_verify</code>; match and mismatch smoke checks passed.</td>
+          <td>Add an automated unit test to the project test suite.</td>
+        </tr>
+        <tr>
+          <td><strong>UT-105</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td>
+            The implementation uses a server-managed PHP session identifier and an HttpOnly cookie,
+            with active-session tracking in <code>api/utils.php:1205-1313</code>. This is an equivalent
+            secure state mechanism, not a JWT/localStorage design.
+          </td>
+          <td>Correct the workbook wording and capture a login response/cookie assertion without exposing the session value.</td>
+        </tr>
+        <tr>
+          <td><strong>UT-106</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>api/utils.php:1801-1818</code> enforces inactivity expiration; reset tokens use a one-hour expiry at <code>api/auth.php:1525-1527</code>.</td>
+          <td>Add clock-controlled expiration tests.</td>
+        </tr>
+        <tr>
+          <td><strong>UT-107</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>api/config.php:201-210</code> trims and HTML-encodes string input; focused script-tag encoding check passed.</td>
+          <td>Add tests for nested arrays, quotes, encoded input, and output-context handling.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Level 2 - Integration Testing (4 cases)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:76px">ID</th>
+          <th style="width:170px">Audit status</th>
+          <th>Implementation evidence</th>
+          <th style="width:280px">Mismatch or missing evidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>IT-101</strong></td>
+          <td><span class="status partial">PARTIAL</span></td>
+          <td><code>api/auth.php:1227-1311</code> provides a registration endpoint and HTTP 201 response.</td>
+          <td>
+            The current application has no public Registration page that submits this endpoint and
+            redirects to login. Users are normally provisioned from <code>pages/users/index.tsx</code>
+            through <code>api/users.php</code>. Rewrite the case to the real admin-provisioning workflow
+            or implement the documented registration screen.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>IT-102</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>pages/index.tsx:448-456</code> updates global auth state and redirects; <code>components/AuthProvider.tsx:98-119</code> refreshes cookie-backed session state.</td>
+          <td>
+            Workbook note says the token is saved in localStorage. That is false. Replace it with:
+            "HttpOnly session cookie issued; React auth context updated."
+          </td>
+        </tr>
+        <tr>
+          <td><strong>IT-103</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>pages/documents.tsx:108-114</code> debounces search, calls the API, and updates the grid; <code>api/documents.php:198-203</code> applies the search query.</td>
+          <td>Workbook note says 300 ms; the current implementation uses 500 ms. Correct the note and attach request/grid evidence.</td>
+        </tr>
+        <tr>
+          <td><strong>IT-104</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td>Multipart upload and stored relative paths are implemented in <code>api/contracts.php:538-582</code>, <code>api/services.php:195-262</code>, and task upload endpoints.</td>
+          <td>Execute an allowed file upload and record request, response path, stored file, and blocked invalid-file cases.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Level 3 - System Testing (19 cases)</h2>
+    <div class="notice warn">
+      The workbook Dashboard currently counts only rows 5-22 and omits row 23, <strong>ST-502</strong>.
+      This section correctly lists all 19 Level 3 cases.
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:76px">ID</th>
+          <th style="width:170px">Audit status</th>
+          <th>Implementation evidence</th>
+          <th style="width:290px">Mismatch or missing evidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>ST-101</strong></td>
+          <td><span class="status partial">PARTIAL</span></td>
+          <td>Duplicate email rejection exists in registration/user creation APIs, including HTTP 409 responses.</td>
+          <td>The documented public Registration-page procedure is not available in the current UI. Align this case with admin user creation or add the missing page.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-102</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>api/auth.php:874-897</code> rejects password mismatch; <code>pages/index.tsx:460-478</code> handles the error and clears the password at line 463.</td>
+          <td>Capture a complete failed-login run showing the visible message and cleared field without approaching account lockout thresholds.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-103</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>pages/index.tsx:942</code> uses a password input unless the user explicitly enables visibility; the live check confirmed the masked type.</td>
+          <td>Add screenshot evidence to the test record.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-104</strong></td>
+          <td><span class="status partial">PARTIAL</span></td>
+          <td>Required fields use browser validation and APIs reject missing fields; examples are at <code>pages/users/index.tsx:1179-1181</code> and <code>api/auth.php:1006-1010</code>.</td>
+          <td>The workbook requires inline per-field text saying "This field is required." The audited forms primarily rely on native validation or aggregate API messages. Update the expected result or implement the exact inline behavior.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-105</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>components/AuthProvider.tsx:193-247</code> enforces role guards; admin pages declare allowed roles; <code>pages/403.tsx</code> renders Access Denied.</td>
+          <td>Run the direct-admin-URL case with a disposable staff session and capture the redirect to <code>/403</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-106</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>components/AuthProvider.tsx:133-143</code> clears client auth state, navigates to login, and calls the logout endpoint; protected pages force a session refresh before access.</td>
+          <td>Execute logout, browser Back, and refresh with an isolated account and record the resulting URL/session state.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-201</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>pages/clients/index.tsx:672-847</code> submits client data, shows success, closes the modal, updates the list, and supports return-path navigation.</td>
+          <td>The normal flow returns to the list in the same page rather than always redirecting. Adjust the wording and execute against disposable data.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-202</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td>Numeric and formatted field validation exists for phone, salary, government IDs, branch contacts, payroll values, and related forms.</td>
+          <td>"Stock Quantity" is not a field in this accounting system. Replace the test input with a real numeric field and record rejection on both client and server boundaries.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-203</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>api/clients.php:1035-1118</code> updates persisted records; <code>pages/clients/index.tsx:774-815</code> updates local state and re-syncs from the server.</td>
+          <td>Execute edit, refresh, and database/API verification with disposable data.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-204</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>pages/clients/index.tsx:1026-1045</code> requires confirmation; <code>api/clients.php:1205-1211</code> archives by setting status inactive.</td>
+          <td>Use "Archive" rather than "Delete" in the test title, then capture cancel and confirm paths.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-205</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>pages/clients/index.tsx:1203-1212</code> slices filtered results and <code>components/Pagination.tsx</code> controls page changes.</td>
+          <td>Workbook note says SQL offset pagination. The cited client list uses client-side pagination. Correct the note and test page boundaries with more than 10 rows.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-301</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>pages/documents.tsx:108-114</code> and <code>api/documents.php:198-203</code> implement debounced API-backed keyword search.</td>
+          <td>Capture the request parameter and resulting filtered rows.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-302</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>pages/documents.tsx:479</code> displays "No documents found."; the client list displays "No clients found."</td>
+          <td>Update the expected text to the selected module's real empty-state message and attach a no-match screenshot.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-303</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>pages/clients/index.tsx:1158-1203</code> combines service, project, status, and date-range filters.</td>
+          <td>Workbook note says a multi-parameter SQL WHERE clause, but this client-page example filters the loaded array in the browser. Correct the note or test a server-filtered module.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-401</strong></td>
+          <td><span class="status verify">VERIFY</span></td>
+          <td><code>api/payroll_analytics.php:136-165</code> contains SUM and AVG calculations over payroll data.</td>
+          <td>Code presence is not mathematical proof. Run a fixed payroll fixture, show manual calculations, and compare every reported total before marking Pass.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-402</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>utils/reportExport.ts:451-751</code> generates PDF exports with jsPDF; report controls disable while export work is active.</td>
+          <td>Generate and inspect a real PDF for layout, values, filename, and download completion.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-403</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>utils/reportExport.ts:696-697</code> and <code>734-736</code> generate CSV downloads.</td>
+          <td>Open a generated CSV in Excel and verify quoting, delimiters, row counts, and values.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-501</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>utils/notify.ts:557-585</code> provides a blocking loading modal; long operations and save buttons use loading state and disabled controls.</td>
+          <td>Run a slow operation and prove that repeated clicks do not create duplicate requests.</td>
+        </tr>
+        <tr>
+          <td><strong>ST-502</strong></td>
+          <td><span class="status supported">SUPPORTED</span></td>
+          <td><code>api/settings_api.php:304-310</code> persists settings with <code>ON DUPLICATE KEY UPDATE</code>.</td>
+          <td>This case is missing from Dashboard counts. Fix the formulas, then save a disposable setting and verify it after logout/login.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Level 4 - UAT and Sign-Off</h2>
+    <div class="notice bad">
+      The entered Likert values calculate to 4.588, but that number is not independently validated
+      acceptance. The workbook lacks attributable participant responses and completed signatures, and
+      the Security and Maintainability claims are contradicted by audited repository findings.
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>UAT category</th>
+          <th style="width:120px">Workbook score</th>
+          <th style="width:160px">Audit verdict</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Functional Suitability</td>
+          <td>4.667</td>
+          <td><span class="status verify">UNVERIFIED</span></td>
+          <td>No participant-level response sheet or traceable test evidence was supplied.</td>
+        </tr>
+        <tr>
+          <td>Usability and UX</td>
+          <td>4.600</td>
+          <td><span class="status verify">UNVERIFIED</span></td>
+          <td>Aggregate values and generic remarks are present, but no raw participant responses or session evidence.</td>
+        </tr>
+        <tr>
+          <td>Performance Efficiency</td>
+          <td>4.500</td>
+          <td><span class="status verify">UNVERIFIED</span></td>
+          <td>The remark "Pages load under 1.5s" has no timing report, test device, network condition, or measurement output.</td>
+        </tr>
+        <tr>
+          <td>Security</td>
+          <td>5.000</td>
+          <td><span class="status blocked">NEEDS REVISION</span></td>
+          <td>A credential fallback is embedded in <code>api/config.php</code>. Rotate/remove it and repeat security acceptance.</td>
+        </tr>
+        <tr>
+          <td>Reliability</td>
+          <td>4.000</td>
+          <td><span class="status verify">UNVERIFIED</span></td>
+          <td>The "Session draft saved" remark was not tied to a cited implementation or reproducible recovery test.</td>
+        </tr>
+        <tr>
+          <td>Maintainability and Portability</td>
+          <td>4.500</td>
+          <td><span class="status blocked">NEEDS REVISION</span></td>
+          <td>The configured lint command fails, no automated application tests were found, and cross-browser claims have no evidence bundle.</td>
+        </tr>
+        <tr>
+          <td><strong>Overall entered score</strong></td>
+          <td><strong>4.588</strong></td>
+          <td><span class="status blocked">NOT APPROVED</span></td>
+          <td>The arithmetic score cannot replace valid sign-off, raw responses, corrected formulas, and resolved audit findings.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Exact Excel Formula Corrections</h2>
+    <div class="content">
+      <p>
+        Correct these formulas in the <strong>Dashboard &amp; Summary</strong> sheet. The first four
+        corrections add the omitted <code>ST-502</code> row. The last four realign UAT category and
+        overall references.
+      </p>
+    </div>
+    <table class="formula-grid">
+      <thead>
+        <tr>
+          <th style="width:80px">Cell</th>
+          <th>Current formula</th>
+          <th>Correct formula</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>B8</td>
+          <td>=COUNTA('Level 3 - System Testing'!A5:A22)</td>
+          <td>=COUNTA('Level 3 - System Testing'!A5:A23)</td>
+        </tr>
+        <tr>
+          <td>C8</td>
+          <td>=COUNTIF('Level 3 - System Testing'!F5:F22, "Pass")</td>
+          <td>=COUNTIF('Level 3 - System Testing'!F5:F23, "Pass")</td>
+        </tr>
+        <tr>
+          <td>D8</td>
+          <td>=COUNTIF('Level 3 - System Testing'!F5:F22, "Fail")</td>
+          <td>=COUNTIF('Level 3 - System Testing'!F5:F23, "Fail")</td>
+        </tr>
+        <tr>
+          <td>E8</td>
+          <td>=COUNTIF('Level 3 - System Testing'!F5:F22, "Pending")</td>
+          <td>=COUNTIF('Level 3 - System Testing'!F5:F23, "Pending")</td>
+        </tr>
+        <tr>
+          <td>C17</td>
+          <td>='Level 4 - UAT &amp; Signoff'!C37</td>
+          <td>='Level 4 - UAT &amp; Signoff'!C36</td>
+        </tr>
+        <tr>
+          <td>C18</td>
+          <td>='Level 4 - UAT &amp; Signoff'!C38</td>
+          <td>='Level 4 - UAT &amp; Signoff'!C37</td>
+        </tr>
+        <tr>
+          <td>C19</td>
+          <td>='Level 4 - UAT &amp; Signoff'!C39</td>
+          <td>='Level 4 - UAT &amp; Signoff'!C38</td>
+        </tr>
+        <tr>
+          <td>C20</td>
+          <td>='Level 4 - UAT &amp; Signoff'!C40</td>
+          <td>='Level 4 - UAT &amp; Signoff'!C39</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="notice">
+      After recalculation, the Dashboard should show 19 Level 3 cases, 30 total executable cases,
+      Security 5.000, Reliability 4.000, Maintainability/Portability 4.500, and entered Overall UAT
+      score 4.588. These corrected values still remain unverified until the UAT evidence is completed.
+    </div>
+  </section>
+
+  <section>
+    <h2>Workbook Notes That Must Be Corrected</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:100px">Item</th>
+          <th>Current workbook claim</th>
+          <th>Audited implementation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>IT-102</td>
+          <td>"Token saved in localStorage and state updated."</td>
+          <td>Server-managed HttpOnly session cookie plus React auth context. Do not change this to localStorage.</td>
+        </tr>
+        <tr>
+          <td>IT-103</td>
+          <td>"300ms debounce verified."</td>
+          <td>The documents page currently uses a 500 ms debounce.</td>
+        </tr>
+        <tr>
+          <td>ST-205</td>
+          <td>"Offset pagination functions properly."</td>
+          <td>The cited client and user lists use client-side array slicing and a shared Pagination component.</td>
+        </tr>
+        <tr>
+          <td>ST-303</td>
+          <td>"Multi-parameter SQL WHERE clause tested."</td>
+          <td>The cited client-page filters are combined in the browser over the loaded array.</td>
+        </tr>
+        <tr>
+          <td>UAT 3.1</td>
+          <td>"Pages load under 1.5s."</td>
+          <td>No benchmark report, device specification, network profile, or timing capture was provided.</td>
+        </tr>
+        <tr>
+          <td>UAT 5.2</td>
+          <td>"Session draft saved."</td>
+          <td>No cited draft-recovery implementation or interruption/recovery test was supplied.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Required Completion Order</h2>
+    <div class="content">
+      <ol class="compact-list">
+        <li>Remove and rotate the source-code SMTP credential; use environment-only configuration.</li>
+        <li>Correct the eight Dashboard formulas listed above and recalculate the workbook.</li>
+        <li>Replace generic participant/organization data, "Signed" labels, John Doe, and the underscore signature with real attributable UAT records.</li>
+        <li>Store participant-level UAT responses or signed survey sheets, not only aggregate scores.</li>
+        <li>Rewrite IT-101, ST-101, and ST-104 to match the real application, or implement their exact documented workflows.</li>
+        <li>Correct inaccurate tester notes for IT-102, IT-103, ST-205, ST-303, performance, and recovery.</li>
+        <li>Repair the ESLint configuration/version issue and make <code>npm run lint</code> pass.</li>
+        <li>Add automated tests and a controlled test database or disposable fixtures.</li>
+        <li>Execute all 30 cases, attach actual results/evidence, and specifically validate ST-401 calculations.</li>
+        <li>Repeat Security, Maintainability, and final UAT approval after all blockers are resolved.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Audit v4: 30 executable cases | 26 implementation-supported | 3 scenario mismatches |
+  1 controlled calculation test required | UAT not approved
+</footer>
+</body>
+</html>

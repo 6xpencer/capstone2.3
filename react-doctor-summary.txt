@@ -1,0 +1,371 @@
+React Doctor Report Summary
+===========================
+Version: 0.8.1
+Framework: Next.js 16.1.6 / React 19.2.3
+Source files: 94
+Elapsed: 231331.5399ms
+OK: true
+
+Summary counts:
+{
+  "errorCount": 22,
+  "warningCount": 134,
+  "affectedFileCount": 18,
+  "totalDiagnosticCount": 156,
+  "score": null,
+  "scoreLabel": null
+}
+
+By severity:
+{
+  "warning": 134,
+  "error": 22
+}
+
+By category:
+  55	Bugs
+  41	Accessibility
+  39	Maintainability
+  16	Performance
+  5	Security
+
+By rule:
+  22	no-inline-exhaustive-style
+  17	button-has-type
+  13	set-state-in-effect
+  10	no-adjust-state-on-prop-change
+  9	prefer-module-scope-pure-function
+  8	label-has-associated-control
+  8	no-static-element-interactions
+  7	prefer-html-dialog
+  6	no-tiny-text
+  6	click-events-have-key-events
+  4	no-giant-component
+  4	control-has-associated-label
+  4	no-impure-state-updater
+  4	react-compiler-no-manual-memoization
+  3	no-locale-format-in-render
+  3	no-derived-state
+  3	exhaustive-deps
+  3	no-effect-with-fresh-deps
+  3	dangerous-html-sink
+  2	no-fetch-in-effect
+  2	prefer-use-effect-event
+  2	nextjs-no-img-element
+  1	raw-sql-injection-risk
+  1	todo
+  1	js-flatmap-filter
+  1	no-array-index-as-key
+  1	prefer-useReducer
+  1	nextjs-no-client-side-redirect
+  1	effect-needs-cleanup
+  1	no-effect-chain
+  1	dialog-has-accessible-name
+  1	no-reset-all-state-on-prop-change
+  1	prefer-tag-over-role
+  1	js-combine-iterations
+  1	no-vulnerable-react-server-components
+
+By file:
+  54	components/Layout.tsx
+  28	components/ActivityLogsPanel.tsx
+  20	components/DashboardCalendar.tsx
+  17	components/PasswordChangeModal.tsx
+  9	components/Sidebar.tsx
+  5	components/AuthProvider.tsx
+  4	components/DescriptionCell.tsx
+  4	components/FloatingListPanel.tsx
+  3	components/SettingsPageShell.tsx
+  3	components/Toast.tsx
+  2	pages/settings/privacy-policy.tsx
+  1	api/setup.php
+  1	components/EditedBadge.tsx
+  1	components/ExpandIconButton.tsx
+  1	components/PasswordInput.tsx
+  1	components/useEditedIndicator.ts
+  1	package.json
+  1	pages/my-payslips.tsx
+
+=== ERRORS (all) ===
+[Performance] todo @ components/ActivityLogsPanel.tsx:148
+  React Compiler doesn't support this syntax
+  This component misses React Compiler's automatic memoization & re-renders more than it should. Rewrite the flagged code so the compiler can optimize it.
+  Help: Todo: (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+
+[Performance] set-state-in-effect @ components/ActivityLogsPanel.tsx:212
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Bugs] no-impure-state-updater @ components/AuthProvider.tsx:79
+  State updater has side effects
+  This state updater performs the nested state update "setStatus()". React may run updater functions more than once, so side effects here can repeat or observe inconsistent external state.
+  Help: Keep state updater callbacks pure and return only the next state. Move notifications, storage, timers, ref writes, and other external work into the event or effect that queues the update.
+
+[Performance] set-state-in-effect @ components/Layout.tsx:145
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Performance] set-state-in-effect @ components/Layout.tsx:340
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Performance] set-state-in-effect @ components/Layout.tsx:350
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Performance] set-state-in-effect @ components/Layout.tsx:377
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Performance] set-state-in-effect @ components/Layout.tsx:552
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Bugs] no-effect-with-fresh-deps @ components/Layout.tsx:586
+  Effect dependency recreated every render
+  Your useCallback runs every render because dep `closeUserDropdown` is a new function built fresh each time, so `===` always fails.
+  Help: Move the value inside the hook body and depend on its simple inputs instead, or wrap it in useMemo / useCallback so it stays the same between renders.
+
+[Performance] set-state-in-effect @ components/Layout.tsx:590
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Bugs] effect-needs-cleanup @ components/Layout.tsx:632
+  Effect subscription or timer never cleaned up
+  `setTimeout` creates a timer in useEffect without guaranteed cleanup. Return a cleanup function that owns every allocation so it does not leak after unmount.
+  Help: Return a cleanup function that stops the subscription or timer: `return () => target.removeEventListener(name, handler)` for listeners, `return () => clearInterval(id)` or `clearTimeout(id)` for timers, `return () => observer.disconnect()` for observers, `return () => socket.close()` for connections, or `return unsubscribe` if the subscribe call already gave you one.
+
+[Performance] set-state-in-effect @ components/Layout.tsx:688
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Bugs] no-impure-state-updater @ components/Layout.tsx:915
+  State updater has side effects
+  This state updater performs setItem(). React may run updater functions more than once, so side effects here can repeat or observe inconsistent external state.
+  Help: Keep state updater callbacks pure and return only the next state. Move notifications, storage, timers, ref writes, and other external work into the event or effect that queues the update.
+
+[Performance] set-state-in-effect @ components/Layout.tsx:932
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Bugs] no-effect-with-fresh-deps @ components/Layout.tsx:990
+  Effect dependency recreated every render
+  Your useCallback runs every render because dep `closeUserDropdown` is a new function built fresh each time, so `===` always fails.
+  Help: Move the value inside the hook body and depend on its simple inputs instead, or wrap it in useMemo / useCallback so it stays the same between renders.
+
+[Performance] set-state-in-effect @ components/Layout.tsx:1228
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Performance] set-state-in-effect @ components/Layout.tsx:1240
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Bugs] no-impure-state-updater @ components/Layout.tsx:1451
+  State updater has side effects
+  This state updater performs the nested state update "markSecurityAlertsAsRead()". React may run updater functions more than once, so side effects here can repeat or observe inconsistent external state.
+  Help: Keep state updater callbacks pure and return only the next state. Move notifications, storage, timers, ref writes, and other external work into the event or effect that queues the update.
+
+[Performance] set-state-in-effect @ components/PasswordChangeModal.tsx:69
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Performance] set-state-in-effect @ components/Sidebar.tsx:108
+  React Compiler can't optimize this
+  This component misses React Compiler's automatic memoization & re-renders more than it should: Calling setState synchronously within an effect can trigger cascading renders. Rewrite the flagged code so the compiler can optimize it.
+  Help: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+[Bugs] no-impure-state-updater @ components/Sidebar.tsx:521
+  State updater has side effects
+  This state updater performs setItem(). React may run updater functions more than once, so side effects here can repeat or observe inconsistent external state.
+  Help: Keep state updater callbacks pure and return only the next state. Move notifications, storage, timers, ref writes, and other external work into the event or effect that queues the update.
+
+[Bugs] no-effect-with-fresh-deps @ components/Toast.tsx:54
+  Effect dependency recreated every render
+  Your useEffect runs every render because dep `api` is a new object built fresh each time, so `===` always fails.
+  Help: Move the value inside the hook body and depend on its simple inputs instead, or wrap it in useMemo / useCallback so it stays the same between renders.
+
+=== WARNING RULE SAMPLES (one per rule) ===
+[Security] raw-sql-injection-risk x1 @ api/setup.php:112
+  Raw SQL built outside parameter binding
+  Code uses a raw SQL escape hatch or string-built query shape that can bypass parameter binding.
+
+[Accessibility] no-tiny-text x6 @ components/ActivityLogsPanel.tsx:97
+  Text is too small
+  Your users strain to read 11px text, so use at least 12px for body text, & 16px is best.
+
+[Maintainability] no-giant-component x4 @ components/ActivityLogsPanel.tsx:107
+  Large component is hard to read and change
+  Component "ActivityLogsPanel" is over 300 lines long, which is hard to read & change. Split it into a few smaller components.
+
+[Bugs] no-fetch-in-effect x2 @ components/ActivityLogsPanel.tsx:211
+  Data fetching inside an effect
+  fetch() inside useEffect can race, double-fire, or leak. Use a data-fetching layer or Server Component instead.
+
+[Maintainability] no-inline-exhaustive-style x22 @ components/ActivityLogsPanel.tsx:251
+  Large inline style object rebuilds every render
+  This inline style has 8 properties, which is hard to read & rebuilds every render. Move it to a CSS class, CSS module, or styled component.
+
+[Bugs] button-has-type x17 @ components/ActivityLogsPanel.tsx:260
+  Button missing explicit type
+  Your users can submit the form by accident because a `<button>` with no `type` defaults to submit.
+
+[Accessibility] label-has-associated-control x8 @ components/ActivityLogsPanel.tsx:269
+  Label missing associated control
+  Screen reader users can't tell which input this label names because it's tied to none, so add `htmlFor` or wrap the input inside it.
+
+[Accessibility] control-has-associated-label x4 @ components/ActivityLogsPanel.tsx:279
+  Control missing accessible label
+  Blind users can't tell what this control does because screen readers find no label, so add visible text, `aria-label`, or `aria-labelledby`.
+
+[Maintainability] react-compiler-no-manual-memoization x4 @ components/AuthProvider.tsx:89
+  Redundant manual memoization
+  This `useCallback` is dead weight, since React Compiler already caches every function here. Delete it.
+
+[Performance] js-flatmap-filter x1 @ components/AuthProvider.tsx:207
+  .map().filter(Boolean) loops twice
+  This loops over your list twice because .map().filter(Boolean) makes two passes, so use .flatMap() to change & drop items in one pass
+
+[Bugs] no-locale-format-in-render x3 @ components/DashboardCalendar.tsx:50
+  Locale/timezone formatting during render
+  This can cause a hydration mismatch because toLocaleString() formats with the server's locale and timezone during server rendering but the user's in the browser. Format it in a post-mount useEffect, or pass an explicit locale and timeZone.
+
+[Accessibility] click-events-have-key-events x6 @ components/DashboardCalendar.tsx:105
+  Click handler missing keyboard handler
+  Keyboard users can't trigger this click handler because there's no keyboard one, so add `onKeyUp`, `onKeyDown`, or `onKeyPress`.
+
+[Accessibility] no-static-element-interactions x8 @ components/DashboardCalendar.tsx:105
+  Interaction on static element
+  Screen reader users can't tell this click handler is interactive because it has no `role`, so add a `role` or use a button or link.
+
+[Bugs] no-array-index-as-key x1 @ components/DashboardCalendar.tsx:169
+  Array index used as a key
+  Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index "index".
+
+[Bugs] prefer-use-effect-event x2 @ components/FloatingListPanel.tsx:93
+  Effect re-subscribes on a changing callback
+  Your effect re-subscribes whenever "onClose" changes, even though it's only used inside `addEventListener`.
+
+[Maintainability] prefer-module-scope-pure-function x9 @ components/FloatingListPanel.tsx:101
+  Pure function rebuilt every render
+  `stopClose` inside `FloatingListPanel` uses no local state but is rebuilt on every render, so it wastes work & breaks memoized children. Move it to the top of the file, outside the component.
+
+[Accessibility] prefer-html-dialog x7 @ components/FloatingListPanel.tsx:121
+  Custom modal instead of dialog
+  Keyboard users can tab out of this `role="dialog"` modal because it has no built-in focus trapping, so use the native `<dialog>`, which gives you focus trapping, `Escape` to close, and the backdrop for free.
+
+[Bugs] prefer-useReducer x1 @ components/Layout.tsx:96
+  Many related useState calls
+  "Layout" updates 11 separate useState values in one place — state that changes together is easier to keep consistent as a single useReducer action.
+
+[Bugs] no-adjust-state-on-prop-change x10 @ components/Layout.tsx:145
+  State adjusted after a prop changes
+  This effect adjusts state after a prop changes, so users briefly see the stale value.
+
+[Bugs] nextjs-no-client-side-redirect x1 @ components/Layout.tsx:308
+  Client-side redirect for navigation
+  router.replace() in useEffect flashes the wrong page before redirecting.
+
+[Bugs] no-derived-state x3 @ components/Layout.tsx:350
+  Derived value copied into state
+  Storing "lockdownEnabled" in state when you can derive it from other values costs an extra render.
+
+[Bugs] exhaustive-deps x3 @ components/Layout.tsx:586
+  Missing effect dependencies
+  `closeUserDropdown` is rebuilt every render, so `useCallback` runs every time.
+
+[Bugs] no-effect-chain x1 @ components/Layout.tsx:1237
+  Effects chained together
+  Your screen redraws several times from a single action because one useEffect changes "notificationCenterPage", which sets off this one.
+
+[Bugs] nextjs-no-img-element x2 @ components/Layout.tsx:1613
+  Plain img ships unoptimized images
+  Plain <img> ships unoptimized, oversized images.
+
+[Accessibility] dialog-has-accessible-name x1 @ components/Layout.tsx:2145
+  Dialog without accessible name
+  This dialog has no accessible name, so screen readers announce it as just “dialog.” Add `aria-label` or point `aria-labelledby` at its heading.
+
+[Bugs] no-reset-all-state-on-prop-change x1 @ components/PasswordChangeModal.tsx:67
+  All state reset on prop change
+  Your users briefly see stale state when a prop changes because this useEffect clears all state.
+
+[Accessibility] prefer-tag-over-role x1 @ components/SettingsPageShell.tsx:62
+  Role used instead of HTML tag
+  Screen reader users get more reliable semantics from `<h1>` than `role="heading"`, so use `<h1>` instead.
+
+[Performance] js-combine-iterations x1 @ components/Sidebar.tsx:488
+  Chained array iterations
+  This loops over your list twice because .map().filter() makes two passes, so do it in one pass with .reduce() or a for...of loop
+
+[Security] no-vulnerable-react-server-components x1 @ package.json:0
+  undefined
+  next@16.1.6 bundles a React Server Components runtime affected by a high-severity denial-of-service vulnerability (CVE-2026-23870) patched in Next.js 16.2.6
+
+[Security] dangerous-html-sink x3 @ pages/my-payslips.tsx:330
+  HTML injection sink with dynamic content
+  HTML is injected from a dynamic-looking source, which can become XSS if the value is user-controlled or unsanitized.

@@ -1,0 +1,7 @@
+[next-network] Host: 192.168.56.1
+[next-network] Bind host: 0.0.0.0
+[next-network] Port: 3002
+[next-network] Dev bundler: turbopack
+[next-network] Port 3000 is busy, using 3002 instead.
+[next-network] Public backend origin: http://192.168.56.1
+[next-network] Rewrite backend origin: http://127.0.0.1
